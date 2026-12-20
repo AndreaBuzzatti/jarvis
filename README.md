@@ -1,6 +1,8 @@
 # J.A.R.V.I.S. MARK II
 
-> 🆕 **MARK II – 20 dicembre 2026: Jarvis sul telefono, per tutti.**
+> 🆕 **MARK II – 20 dicembre 2026: Jarvis sul telefono, per tutti, e tutto personalizzabile.**
+> - 🎨 **Il TUO assistente**: scegli **nome** (es. «Friday»), **voce**, **colore** e **personalità**, e aggiungi i tuoi
+>   **comandi senza programmare** ([come](#personalizza-il-tuo-assistente-mark-ii1)).
 > - **Una pagina nuova per lo smartphone** (`/telefono`): in alto il globo di Jarvis (tocchi e scrivi, o detti con il
 >   microfono della tastiera), sotto dei riquadri che **compaiono solo se hai quello che serve**:
 >   **avvisi**, **meteo** (con `LAT` e `LON`), **agenda** di oggi e domani (con l'indirizzo iCal del tuo calendario),
@@ -41,8 +43,8 @@ e ti tiene d'occhio la posta. Funziona con **servizi gratuiti** e la voce gira *
 > ([perché](#scaricalo-non-farlo-ricostruire-a-unai)). Il codice è **aperto e modificabile a piacere**: puoi aggiungere
 > funzioni con Claude Code o un'altra AI, una alla volta ([come](#è-tuo-modificalo-come-vuoi)).
 
-> 🧩 **Questa è la versione Base**: un punto di partenza, con la prima interfaccia e le funzioni essenziali.
-> Una versione più completa è nei miei pensieri, ma non c'è ancora nessuna data.
+> 🧩 **MARK II**: le funzioni essenziali (voce, cervello, posta, Telegram, appunti), la pagina per il telefono e la
+> personalizzazione. La prima versione (**MARK I**, «Jarvis 1.0 Base») resta scaricabile tra le release.
 
 > 🇬🇧 *Italian-language personal assistant (voice wake word, web HUD, Telegram, Gmail digest) built on free services:
 > Groq/Gemini for the brain, local Kokoro TTS and Vosk wake word. Runs on macOS, Windows and Linux. See "Come avviarlo"
@@ -116,6 +118,12 @@ parola che l'orecchio offline conosce (nomi e parole comuni). Con nomi molto rar
 ## Come appare
 
 *Immagini di esempio con dati di prova (utente "Mario", meteo di Milano).*
+
+### Jarvis sul telefono (MARK II)
+A sinistra Jarvis com'è, a destra lo stesso personalizzato: `NOME_ASSISTENTE=Friday` e `COLORE=oro`.
+I riquadri compaiono solo se hai quello che serve (qui: meteo, agenda e Home Assistant).
+
+<p align="center"><img src="immagini/mark2-telefono.jpg" alt="Jarvis MARK II sul telefono: a sinistra blu, a destra personalizzato come Friday in oro" width="760"></p>
 
 ### HUD sulla scrivania
 Direttamente sulla scrivania, sopra le altre app: il pannello blu a sinistra, il **globo** al centro, le **finestre a
@@ -245,7 +253,7 @@ le barre vanno al contrario. Ecco gli equivalenti, da incollare uno alla volta n
 Windows → scrivi `cmd` → Invio):
 
 ```bat
-cd %USERPROFILE%\Documents\jarvis-base
+cd %USERPROFILE%\Documents\jarvis
 python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
 .venv\Scripts\python scarica_modelli.py
@@ -254,7 +262,7 @@ python -m venv .venv
 ```
 
 - La prima riga va adattata se hai messo la cartella altrove (se l'hai scaricata come ZIP potrebbe chiamarsi
-  `jarvis-base-main`).
+  `jarvis-main`).
 - `configura.py` crea il file `.env` e ti chiede la chiave del cervello (la prova subito); poi lancia l'ultima riga.
 - Per l'HUD sulla scrivania: `.venv\Scripts\pip install -r requirements-hud.txt` e poi, con Jarvis acceso,
   `.venv\Scripts\python avvia.py --hud`.
@@ -271,8 +279,8 @@ file → **Apri** → **Apri**. Installa tutto, ti chiede la chiave e accende Ja
 **Con il Terminale** (Mac e Linux; sul Mac: Cmd+Spazio → scrivi `Terminale` → Invio), un comando alla volta:
 
 ```bash
-git clone https://github.com/AndreaBuzzatti/jarvis-base.git
-cd jarvis-base
+git clone https://github.com/AndreaBuzzatti/jarvis.git
+cd jarvis
 ./installa.sh
 ./avvia.sh
 ```
@@ -281,7 +289,7 @@ cd jarvis-base
   pacchetti, scarica la voce e l'orecchio (circa 400 MB, una volta sola) e ti chiede la chiave del cervello. Se un
   passaggio non riesce **si ferma e ti dice cosa fare**.
 - `./avvia.sh` accende Jarvis e apre il browser su **http://localhost:8765**, ma solo se si è acceso davvero; se no ti
-  dice dove guardare. Per spegnerlo: Ctrl+C nel Terminale. Le volte dopo: `cd jarvis-base` e poi `./avvia.sh`.
+  dice dove guardare. Per spegnerlo: Ctrl+C nel Terminale. Le volte dopo: `cd jarvis` e poi `./avvia.sh`.
 - Per i vocali di Telegram serve `ffmpeg`: `brew install ffmpeg` sul Mac, `sudo apt install ffmpeg` su Linux.
   Su Linux, per il microfono, serve anche `sudo apt install libportaudio2`.
 
@@ -333,7 +341,7 @@ Jarvis risponde **solo** a quella chat.
 Sul Mac (comandi per Mac e Linux), con Jarvis già acceso (`./avvia.sh`), in un'altra finestra del Terminale:
 
 ```bash
-cd jarvis-base
+cd jarvis
 .venv/bin/pip install -r requirements-hud.txt
 ./avvia_hud.sh
 ```
@@ -423,7 +431,7 @@ systemctl --user enable --now jarvis-server jarvis-telegram jarvis-posta jarvis-
 sudo loginctl enable-linger $USER     # così partono anche senza fare login
 ```
 
-I servizi si aspettano il progetto in `~/jarvis-base`: se è altrove, modifica le righe `WorkingDirectory` ed `ExecStart`.
+I servizi si aspettano il progetto in `~/jarvis`: se è altrove, modifica le righe `WorkingDirectory` ed `ExecStart`.
 
 ## Come è fatto
 
@@ -456,7 +464,7 @@ I servizi si aspettano il progetto in `~/jarvis-base`: se è altrove, modifica l
 
 ## Così com'è
 
-Jarvis Base è fornito **così com'è**, gratuitamente, **senza garanzie e senza assistenza**: lo condivido come punto di
+Jarvis MARK II è fornito **così com'è**, gratuitamente, **senza garanzie e senza assistenza**: lo condivido come punto di
 partenza, ma non posso aiutare a installarlo o a risolvere i problemi di ciascuno. Se trovi un errore puoi segnalarlo
 nella scheda *Issues* di questa pagina (senza mai incollare le tue chiavi), senza garanzia di risposta.
 Usandolo, ti assumi la responsabilità di come lo usi e dei servizi che colleghi.

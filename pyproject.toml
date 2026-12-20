@@ -1,5 +1,5 @@
 [project]
-name = "jarvis-base"
+name = "jarvis"
 version = "1.0.0"
 description = "Jarvis 1.0 Base: assistente personale in italiano con voce, pagina web, Telegram e posta, tutto con servizi gratuiti"
 readme = "README.md"

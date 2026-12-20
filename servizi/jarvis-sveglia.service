@@ -5,8 +5,8 @@ After=network-online.target
 After=jarvis-server.service
 
 [Service]
-WorkingDirectory=%h/jarvis-base
-ExecStart=%h/jarvis-base/.venv/bin/python ascolta_sveglia.py
+WorkingDirectory=%h/jarvis
+ExecStart=%h/jarvis/.venv/bin/python ascolta_sveglia.py
 Restart=always
 RestartSec=10
 
