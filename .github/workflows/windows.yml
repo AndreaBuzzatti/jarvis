@@ -48,6 +48,9 @@ jobs:
           ./installa.sh
       - name: avvia.sh (server, voce, pagina)
         run: |
+          echo "NOME_ASSISTENTE=Friday" >> .env
+          echo "COLORE=oro" >> .env
+          sed -i '' 's/^# buonanotte → /buonanotte → /' personalizza/comandi.txt
           (./avvia.sh --senza-browser > avvio.txt 2>&1 &)
           for i in $(seq 1 60); do curl -s -m 2 http://127.0.0.1:8765/interazione >/dev/null && break; sleep 2; done
           curl -s -m 60 -o voce.wav -X POST http://127.0.0.1:8765/tts -H "Content-Type: application/json" -d '{"text":"Buonasera, signore."}'
@@ -55,6 +58,9 @@ jobs:
           curl -s -m 60 -X POST http://127.0.0.1:8765/chat -H "Content-Type: application/json" -d '{"message":"ciao"}' | tee chat.txt
           grep -q "chiave GROQ_API_KEY" chat.txt && echo "chiave sbagliata spiegata OK"
           curl -s -m 20 http://127.0.0.1:8765/telefono | grep -q "MARK II" || { echo "pagina del telefono NON trovata"; exit 1; }
+          curl -s -m 10 http://127.0.0.1:8765/config | grep -q '"assistente": "Friday"' || { echo "nome dell'assistente NON letto"; exit 1; }
+          curl -s -m 30 -X POST http://127.0.0.1:8765/chat -H "Content-Type: application/json" -d '{"message":"Friday, buonanotte"}' | grep -q "Sogni d" || { echo "comando personale NON eseguito"; exit 1; }
+          echo "personalizzazione OK"
           curl -s -m 60 http://127.0.0.1:8765/telefono/dati | python3 -c "import json,sys; d=json.load(sys.stdin); assert {'avvisi','servizi'} <= set(d['riquadri']), d; print('riquadri del telefono OK:', d['riquadri'])"
           cat avvio.txt
       - name: MARK II prende impostazioni e appunti dal Jarvis di prima

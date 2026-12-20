@@ -17,8 +17,9 @@ CARTELLA = Path(__file__).resolve().parent / "modelli"
 MODELLO = str(CARTELLA / "kokoro-v1.0.onnx")
 VOCI_FILE = str(CARTELLA / "voices-v1.0.bin")
 
-MISCELA = [("im_nicola", 0.6), ("bm_george", 0.4)]
-VELOCITA = 1.1          # 1.0 normale, 1.2 più svelta, 0.9 più calma
+import personalizzazione as _personale     # MARK II.1: VOCE e VELOCITA_VOCE nel .env
+MISCELA = _personale.miscela()            # di base: im_nicola 0.6 + bm_george 0.4 (la voce di Jarvis)
+VELOCITA = _personale.velocita()          # 1.0 normale, 1.2 più svelta, 0.9 più calma (di base 1.1)
 FREQUENZA = 24000
 
 _kokoro = None

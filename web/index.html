@@ -115,7 +115,7 @@ button:hover,button:focus-visible{background:rgba(var(--rgb1),.15);outline:0;box
 <canvas id="cv"></canvas>
 <div class="hud">
   <header>
-    <h1>J.A.R.V.I.S.</h1>
+    <h1 data-sigla>J.A.R.V.I.S.</h1>
     <p id="greet">Buonasera.</p>
     <p id="stato">STANDBY</p>
     <p id="conta"></p>
@@ -127,16 +127,17 @@ button:hover,button:focus-visible{background:rgba(var(--rgb1),.15);outline:0;box
     <section class="panel" id="agents"><h2>Servizi</h2><div id="servizi"></div></section>
   </aside>
   <aside id="right">
-    <section class="panel"><h2>Prova a dire</h2><div id="log"><div>Che tempo fa domani?</div><div>Ci sono email importanti?</div><div>Appunta: comprare il latte</div><div>Cosa ho scritto sul latte?</div><div>Jarvis ragiona</div><div>Mandamelo su Telegram</div></div></section>
+    <section class="panel"><h2>Prova a dire</h2><div id="log"><div>Che tempo fa domani?</div><div>Ci sono email importanti?</div><div>Appunta: comprare il latte</div><div>Cosa ho scritto sul latte?</div><div data-nome>Jarvis ragiona</div><div>Mandamelo su Telegram</div></div></section>
     <section class="panel"><h2>Motore</h2><div id="motore">—</div></section>
   </aside>
   <div class="chat">
     <div id="storico" aria-live="polite"></div>
     <div id="reply" aria-live="polite">Scrivimi qualcosa o premi Voce per sentirmi.</div>
-    <form id="f"><input id="q" placeholder="Chiedi a Jarvis" autocomplete="off" aria-label="Messaggio per Jarvis"><button type="button" id="v">Voce</button><button type="button" id="m">Parla</button><button type="button" id="w">Ascolto: no</button><button type="submit">Invia</button></form>
+    <form id="f"><input id="q" data-nome-segnaposto placeholder="Chiedi a Jarvis" autocomplete="off" aria-label="Messaggio per Jarvis"><button type="button" id="v">Voce</button><button type="button" id="m">Parla</button><button type="button" id="w">Ascolto: no</button><button type="submit">Invia</button></form>
   </div>
 </div>
 <div id="nota" role="dialog" aria-label="Nota del cervello"><button type="button" id="notaX" aria-label="Chiudi">×</button><h3 id="notaT"></h3><p id="notaP"></p></div>
+<script src="/personale.js"></script>
 <script>
 // MARK II: sul telefono la pagina pensata per lo schermo piccolo (/telefono). ?completa=1 tiene questa.
 if(matchMedia('(max-width:700px)').matches&&!/[?&]completa=1/.test(location.search))location.replace('/telefono');
@@ -323,7 +324,7 @@ async function meteo(){
     $('meteoD').textContent=METEO[c.weather_code]||'—';
     $('meteoX').innerHTML='Min '+Math.round(g.temperature_2m_min[0])+'° · Max '+Math.round(g.temperature_2m_max[0])+'°<br>Pioggia '+(g.precipitation_probability_max[0]??'—')+'% · Umidità '+c.relative_humidity_2m+'%<br>Vento '+Math.round(c.wind_speed_10m)+' km/h'}
   catch(e){$('meteoD').textContent='Meteo non disponibile'}}
-fetch('/config').then(r=>r.json()).then(c=>{CFG=Object.assign(CFG,c);tick();meteo()}).catch(()=>meteo());setInterval(meteo,15*60*1000);
+fetch('/config').then(r=>r.json()).then(c=>{CFG=Object.assign(CFG,c);applicaPersonale(c);aggiornaColori();personaleSveglia(c);tick();meteo()}).catch(()=>meteo());setInterval(meteo,15*60*1000);
 
 async function aggiornaStato(){
   try{const d=await(await fetch('/stato')).json();
@@ -416,7 +417,7 @@ async function speak(text,pezzi){
   if(ok||mio!==turnoVoce)return;
   speakFile(text,pezzi,mio)}
 function say(text,pezzi){clearInterval(sottoTimer);$('reply').textContent=text;speak(text,pezzi)}
-$('v').onclick=()=>say(saluto()+', '+chiamata()+'. Sono Jarvis, a sua disposizione.');
+$('v').onclick=()=>say(saluto()+', '+chiamata()+'. Sono '+(CFG.assistente||'Jarvis')+', a sua disposizione.');
 
 // ===== Cervello che si illumina quando cerchi negli appunti =====
 const RIC=/(cosa sai|cosa avevo|cosa ho scritto|cosa ricordi|nei miei appunti|nelle mie note)/;
@@ -455,7 +456,8 @@ $('m').onclick=()=>{
   rec.start()};
 
 let wakeOn=false,wakeRec=null,mode='idle';
-const NOME=/(jarvis|giarvis|garvis|jarvi|giarvi|yarvis|jervis|gervis)/;
+let NOME=/(jarvis|giarvis|garvis|jarvi|giarvi|yarvis|jervis|gervis)/;
+function personaleSveglia(c){const n=norm(c.assistente||'');if(n&&n!=='jarvis')NOME=new RegExp('(jarvis|giarvis|garvis|jarvi|giarvi|yarvis|jervis|gervis|'+n.replace(/[^a-z0-9 ]/g,'')+')')}
 function norm(t){return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ')}
 const CASA=/sono a casa|sono tornat|siamo a casa|siamo tornati/;
 function isCasa(t){return CASA.test(norm(t))}

@@ -63,6 +63,7 @@ e ti tiene d'occhio la posta. Funziona con **servizi gratuiti** e la voce gira *
 | 🎙️ **Voce** | Dì *"Svegliati Jarvis"* e parla. Ascolto della parola di risveglio offline (Vosk), voce naturale locale (Kokoro). Con *"Svegliati Jarvis, sono a casa"* ti dà il bentornato con il meteo. |
 | 🖥️ **Pagina web** | Il pannello J.A.R.V.I.S. con il nucleo di neuroni animato, ora, meteo, stato dei servizi e la rete dei tuoi appunti. Si apre nel browser, anche come "app" sulla schermata Home dello smartphone. |
 | 📱 **Jarvis sul telefono** (MARK II) | Pagina per lo smartphone con il globo e i riquadri: avvisi, meteo, agenda, casa (Home Assistant), appunti e servizi, solo quelli che hai. [Come si usa](#jarvis-sul-telefono-mark-ii). |
+| 🎨 **Personalizzazione** (MARK II.1) | Nome, voce, colore e personalità del tuo assistente, i tuoi comandi senza programmare ed estensioni per chi programma. [Come si fa](#personalizza-il-tuo-assistente-mark-ii1). |
 | 🧠 **Cervello gratuito** | Risposte veloci con **Groq** ([vedi sotto](#il-cervello-groq-con-la-q)), Gemini di riserva. *"Jarvis ragiona"* attiva la modalità di ragionamento approfondito. Ricerca sul web facoltativa (Tavily). |
 | 📝 **Appunti** | *"Appunta: …"* salva una nota; *"Cosa ho scritto su …?"* la ritrova per significato, non solo per parole. |
 | ✉️ **Posta** | *"Ci sono email importanti?"* riassume la casella Gmail. Ogni mezz'ora Jarvis ti avvisa su Telegram solo delle email che contano (proposte, scadenze, persone che aspettano una risposta). Sola lettura: non tocca mai le tue email. |
@@ -87,6 +88,30 @@ e ti tiene d'occhio la posta. Funziona con **servizi gratuiti** e la voce gira *
 
 **Perché sul telefono si scrive e non si parla?** I browser del telefono danno il microfono solo alle pagine protette
 (https), e l'indirizzo di casa non lo è. Si detta benissimo con il **microfono della tastiera** del telefono.
+
+
+## Personalizza il tuo assistente (MARK II.1)
+
+Tutto facoltativo: senza toccare niente resta Jarvis com'è.
+
+**Nel file `.env`**
+| Riga | Cosa fa | Esempi |
+|---|---|---|
+| `NOME_ASSISTENTE=` | Come si chiama: risposte, titolo della pagina («F.R.I.D.A.Y.»), parola di risveglio | `Friday`, `Alfred`, `Venerdì` |
+| `VOCE=` | La voce (Kokoro, sul tuo computer) | `jarvis` (di base), `maschile`, `femminile`, `inglese`, oppure voci Kokoro come `im_nicola`, `if_sara`, `bm_george`, anche mescolate: `im_nicola:0.6,bm_george:0.4` |
+| `VELOCITA_VOCE=` | Più calma o più svelta | da `0.7` a `1.5` (di base `1.1`) |
+| `COLORE=` | Il colore di pagina, globo e telefono | `oro`, `rosso`, `verde`, `viola`, `arancione`, `rosa`, `bianco`, oppure `#ff00aa` |
+
+**Nella cartella `personalizza/`** (istruzioni ed esempi dentro i file)
+- `personalita.txt`: com'è il tuo assistente, in parole tue: «Dammi del tu e chiamami per nome», «Sei allegro e
+  scherzoso», «Rispondi in massimo due frasi»...
+- `comandi.txt`: i tuoi comandi **senza programmare**, uno per riga: `buonanotte → Sogni d'oro`,
+  `apri youtube → apri youtube.com`, `avvia la calcolatrice → lancia open -a Calculator`.
+- `estensioni/`: per chi programma, un file `.py` con una funzione `gestisci(frase)` che risponde (o `None`): viene
+  caricato da solo, senza toccare `server.py`. C'è un esempio spento (`_esempio_moneta.py`: togli il `_` per accenderlo).
+
+Dopo una modifica riavvia Jarvis. **Il nome a voce**: «Jarvis» sveglia sempre; il nome nuovo funziona bene se è una
+parola che l'orecchio offline conosce (nomi e parole comuni). Con nomi molto rari, a voce usa «Jarvis».
 
 ## Come appare
 

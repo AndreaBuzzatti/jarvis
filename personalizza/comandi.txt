@@ -1,0 +1,9 @@
+# I TUOI comandi, senza programmare: una riga per comando,  frase → cosa fare   (va bene anche ->)
+# Cosa fare:  una risposta da dire  |  apri <sito>  |  lancia <programma>
+# La frase vale da sola o con il nome davanti ("Jarvis, buonanotte"). Le righe con # davanti non contano.
+# Esempi (togli il # per attivarli):
+# buonanotte → Sogni d'oro. Ci vediamo domani.
+# apri youtube → apri youtube.com
+# apri il meteo → apri www.3bmeteo.com
+# chi è il migliore → Lei, ovviamente.
+# avvia la calcolatrice → lancia open -a Calculator

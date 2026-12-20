@@ -63,7 +63,7 @@ form button{border:1px solid var(--bordo);background:rgba(8,26,44,.9);color:var(
 </head>
 <body>
 <header>
-  <div><h1>J.A.R.V.I.S.<span class="mark">MARK II</span></h1></div>
+  <div><h1 data-sigla>J.A.R.V.I.S.<span class="mark">MARK II</span></h1></div>
   <div id="ora">--:--</div>
   <a href="/?completa=1" title="Pagina completa">pannello</a>
 </header>
@@ -74,11 +74,15 @@ form button{border:1px solid var(--bordo);background:rgba(8,26,44,.9);color:var(
 <main id="griglia"></main>
 <form id="f" autocomplete="off">
   <button type="button" id="voce" title="Risposte a voce">🔊</button>
-  <input id="q" placeholder="Scrivi a Jarvis…" enterkeyhint="send">
+  <input id="q" data-nome-segnaposto placeholder="Scrivi a Jarvis…" enterkeyhint="send">
   <button type="button" id="mic" title="Parla">🎙</button>
   <button type="submit" title="Invia">➤</button>
 </form>
+<script src="/personale.js"></script>
 <script>
+fetch('/config').then(r=>r.json()).then(c=>{applicaPersonale(c);COLORE_GLOBO=(c.colore||'#2ea8ff')}).catch(()=>{});
+let COLORE_GLOBO='#2ea8ff';
+function rgbGlobo(){const h=COLORE_GLOBO.replace('#','');return [0,2,4].map(i=>parseInt(h.substr(i,2),16)).join(',')}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let stato='riposo',locale='';     // locale: quello che fa la pagina (vince su quello del server)
@@ -94,7 +98,7 @@ let rot=0;
 function disegna(t){
   const s=locale||stato,attivo=s!=='riposo';
   document.documentElement.classList.toggle('attivo',attivo);
-  const col=attivo?'255,138,31':'46,168,255',W=cv.width,R=W*.34*(s==='parla'?1+.05*Math.sin(t/90):s==='ascolto'?1+.03*Math.sin(t/200):1);
+  const col=attivo?'255,138,31':rgbGlobo(),W=cv.width,R=W*.34*(s==='parla'?1+.05*Math.sin(t/90):s==='ascolto'?1+.03*Math.sin(t/200):1);
   rot+=attivo?.02:.006;g.clearRect(0,0,W,W);
   const gr=g.createRadialGradient(W/2,W/2,0,W/2,W/2,R*1.4);gr.addColorStop(0,'rgba('+col+',.35)');gr.addColorStop(1,'rgba('+col+',0)');
   g.fillStyle=gr;g.beginPath();g.arc(W/2,W/2,R*1.4,0,7);g.fill();

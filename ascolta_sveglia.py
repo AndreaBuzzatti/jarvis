@@ -31,6 +31,17 @@ CHIUDI = re.compile(r"(basta cosi|grazie jarvis|a dopo jarvis|puoi andare|torna 
 PAROLE_ATTESA = ("attesa", "standby")
 PROVA = "--prova" in sys.argv
 
+# MARK II.1: il nome scelto (NOME_ASSISTENTE) sveglia anche lui. "Jarvis" funziona sempre. L'orecchio offline (Vosk)
+# capisce bene i nomi che conosce (parole italiane, nomi comuni): con nomi rari meglio provare con PROVA_AUDIO.
+import personalizzazione as _personale
+ASSISTENTE = re.sub(r"[^a-z ]", "", unicodedata.normalize("NFD", _personale.nome().lower())).strip()
+if ASSISTENTE and ASSISTENTE != "jarvis":
+    NOMI.append(ASSISTENTE)
+    FRASI_SVEGLIA += ["svegliati " + ASSISTENTE, "sveglia " + ASSISTENTE]
+    CHIUDI = re.compile(r"(basta cosi|grazie (jarvis|%s)|a dopo (jarvis|%s)|puoi andare|torna in standby)|^(basta|cosi)$"
+                        % (ASSISTENTE, ASSISTENTE))
+SECONDO = re.compile(r"svegli\w* (jarvis|%s)|(jarvis|%s) svegli" % ((re.escape(ASSISTENTE),) * 2))
+
 
 def log(*parti):
     print(time.strftime("[%d/%m %H:%M:%S]"), *parti, flush=True)
@@ -43,7 +54,9 @@ def norm(testo):
 
 
 def somiglia_a_jarvis(parola):
-    return parola in NOMI or difflib.SequenceMatcher(None, parola, "jarvis").ratio() >= 0.6
+    if parola in NOMI or difflib.SequenceMatcher(None, parola, "jarvis").ratio() >= 0.6:
+        return True
+    return len(ASSISTENTE) >= 4 and difflib.SequenceMatcher(None, parola, ASSISTENTE).ratio() >= 0.75
 
 
 def e_la_sveglia(testo):
@@ -333,7 +346,7 @@ def main():
                 presa = bool(testo) and e_la_sveglia(testo)
                 if rec_sveglia.AcceptWaveform(dati):
                     sentita = json.loads(rec_sveglia.Result()).get("text", "")
-                    if not presa and re.search(r"svegli\w* jarvis|jarvis svegli", sentita):
+                    if not presa and SECONDO.search(sentita):
                         t_dubbio = ora              # decido quando il primo orecchio ha finito la frase
                 if t_dubbio and not presa and (finale or ora - t_dubbio > 1.5):
                     primo = frase if ora - t_frase < 3 else ""
