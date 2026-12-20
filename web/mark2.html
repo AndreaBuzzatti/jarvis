@@ -97,6 +97,7 @@ form{display:flex;gap:10px;grid-column:2}
 <script src="/globo.js"></script>
 <script src="/nucleo.js"></script>
 <script src="/casa3d.js"></script>
+<script src="/suoni.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -190,14 +191,7 @@ $('mic').onclick = () => {
 $('globo').addEventListener('click', () => { if (!globo.trascinato && locale === 'parla') { try { sorgente.stop(); } catch (_) {} } });
 
 // ---- UPGRADE: la prima volta (o con ?upgrade=1) MARK I diventa MARK II ----
-function suonoUpgrade(a) {
-  const t0 = a.currentTime + .05, v = a.createGain(); v.gain.value = .25; v.connect(a.destination);
-  const o = a.createOscillator(), g = a.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(70, t0); o.frequency.exponentialRampToValueAtTime(420, t0 + 2.8);
-  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.18, t0 + 2.2); g.gain.linearRampToValueAtTime(0, t0 + 3.0); o.connect(g); g.connect(v); o.start(t0); o.stop(t0 + 3.1);
-  [220, 331, 587].forEach((f, i) => { const s = a.createOscillator(), e = a.createGain(); s.type = 'triangle'; s.frequency.value = f;
-    e.gain.setValueAtTime(.0001, t0 + 3); e.gain.exponentialRampToValueAtTime(.5 / (i + 1), t0 + 3.02); e.gain.exponentialRampToValueAtTime(.0001, t0 + 4.6); s.connect(e); e.connect(v); s.start(t0 + 3); s.stop(t0 + 4.7); });
-  const h = a.createOscillator(), he = a.createGain(); h.frequency.value = 55; he.gain.setValueAtTime(.0001, t0 + 3.1); he.gain.exponentialRampToValueAtTime(.12, t0 + 3.6); he.gain.exponentialRampToValueAtTime(.0001, t0 + 6); h.connect(he); he.connect(v); h.start(t0 + 3.1); h.stop(t0 + 6.1);
-}
+function suonoUpgrade(a) { martelloDiThor(a); }       // web/suoni.js: il martello di Thor, colpo a +3 s
 // animazione fatta a mano (un passo ogni 16 ms): parte, va da 0 a 1 in durata ms, poi si ferma
 function anima(durata, passo) { const da = Date.now(); (function f() { const k = Math.min(1, (Date.now() - da) / durata); passo(k); if (k < 1) setTimeout(f, 16); })(); }
 function upgrade() {
