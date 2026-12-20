@@ -61,6 +61,10 @@ jobs:
           curl -s -m 10 http://127.0.0.1:8765/config | grep -q '"assistente": "Friday"' || { echo "nome dell'assistente NON letto"; exit 1; }
           curl -s -m 30 -X POST http://127.0.0.1:8765/chat -H "Content-Type: application/json" -d '{"message":"Friday, buonanotte"}' | grep -q "Sogni d" || { echo "comando personale NON eseguito"; exit 1; }
           echo "personalizzazione OK"
+          curl -s -m 10 http://127.0.0.1:8765/ | grep -q "globo.js" || { echo "pannello MARK II NON servito"; exit 1; }
+          curl -s -m 10 "http://127.0.0.1:8765/?classico=1" | grep -q "boot" || { echo "pannello classico NON servito"; exit 1; }
+          curl -s -m 10 -o /dev/null -w "%{http_code}" http://127.0.0.1:8765/globo_dati.json | grep -q 200 || { echo "dati del globo mancanti"; exit 1; }
+          echo "pannello MARK II OK"
           curl -s -m 60 http://127.0.0.1:8765/telefono/dati | python3 -c "import json,sys; d=json.load(sys.stdin); assert {'avvisi','servizi'} <= set(d['riquadri']), d; print('riquadri del telefono OK:', d['riquadri'])"
           cat avvio.txt
       - name: MARK II prende impostazioni e appunti dal Jarvis di prima

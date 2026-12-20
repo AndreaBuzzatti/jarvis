@@ -1,6 +1,7 @@
 # J.A.R.V.I.S. MARK II
 
 > 🆕 **MARK II – 20 dicembre 2026: Jarvis sul telefono, per tutti, e tutto personalizzabile.**
+> - ✨ **Pannello nuovo**: globo dorato, cervello, riquadri e animazione **UPGRADE** la prima volta che lo apri.
 > - 🎨 **Il TUO assistente**: scegli **nome** (es. «Friday»), **voce**, **colore** e **personalità**, e aggiungi i tuoi
 >   **comandi senza programmare** ([come](#personalizza-il-tuo-assistente-mark-ii1)).
 > - **Una pagina nuova per lo smartphone** (`/telefono`): in alto il globo di Jarvis (tocchi e scrivi, o detti con il
@@ -118,6 +119,14 @@ parola che l'orecchio offline conosce (nomi e parole comuni). Con nomi molto rar
 ## Come appare
 
 *Immagini di esempio con dati di prova (utente "Mario", meteo di Milano).*
+
+### Il pannello MARK II
+Al centro il **globo dorato** (si trascina col dito e, lanciato, continua a girare); a sinistra la rete del **cervello**
+(i tuoi appunti: tocca un neurone per leggerlo) e lo stato di Jarvis; a destra ora e riquadri (meteo, agenda, casa,
+avvisi: solo quelli che hai). La prima volta parte l'animazione **UPGRADE** (MARK I → MARK II), poi la rivedi con
+`/?upgrade=1`. Il pannello di prima c'è ancora: `http://localhost:8765/?classico=1`.
+
+<p align="center"><img src="immagini/mark2-pannello.jpg" alt="Il pannello MARK II: globo dorato, cervello, ora, meteo, agenda, casa e avvisi" width="900"></p>
 
 ### Jarvis sul telefono (MARK II)
 A sinistra Jarvis com'è, a destra lo stesso personalizzato: `NOME_ASSISTENTE=Friday` e `COLORE=oro`.

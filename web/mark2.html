@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#02060c">
+<title>Jarvis</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icona.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* MARK II: il pannello di Jarvis. Globo dorato al centro, cervello e stato a sinistra, ora e riquadri a destra.
+   I dati sono quelli di /telefono/dati (si vedono solo i riquadri che hai), /cervello, /stato, /interazione. */
+:root{--c1:#2ea8ff;--c2:#1b86d9;--rgb1:46,168,255;--ink:#cfe8ff;--muto:#7e9bb8;--oro:#f0aa46;--ok:#35f2a0;--warn:#ffb347;
+  --bg:#02060c;--bg2:#06182a;--bordo:rgba(46,168,255,.22);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#0a1d33 0%,var(--bg) 62%);
+  color:var(--ink);font:14px/1.45 -apple-system,system-ui,'Segoe UI',Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;
+  background:linear-gradient(rgba(var(--rgb1),.05) 1px,transparent 1px) 0 0/100% 46px,linear-gradient(90deg,rgba(var(--rgb1),.04) 1px,transparent 1px) 0 0/46px 100%}
+#tutto{position:fixed;inset:0;display:grid;grid-template-columns:minmax(260px,1fr) minmax(360px,1.25fr) minmax(280px,1fr);
+  grid-template-rows:auto 1fr auto;gap:10px 26px;padding:22px 30px 18px}
+h2{margin:0 0 8px;font:700 11px Orbitron,Menlo,monospace;letter-spacing:.3em;color:var(--oro);display:flex;align-items:center;gap:8px}
+h2::before{content:"";width:3px;height:12px;background:var(--oro);box-shadow:0 0 8px var(--oro)}
+.sx,.dx{display:flex;flex-direction:column;gap:18px;min-height:0;overflow:hidden}
+.dx{text-align:right}.dx h2{justify-content:flex-end}.dx h2::before{order:2}
+#testa{grid-column:2;text-align:center}
+#sigla{font:500 13px Orbitron,Menlo,monospace;letter-spacing:.55em;color:var(--c1);text-shadow:0 0 12px rgba(var(--rgb1),.6)}
+#mark{font:900 clamp(34px,4.6vw,62px)/1.05 Orbitron,Menlo,monospace;letter-spacing:.08em;margin-top:4px;
+  background:linear-gradient(180deg,#f4f7fb 0%,#b9c3cf 45%,#7c8794 55%,#e9eef4 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 14px rgba(var(--rgb1),.35))}
+#centro{grid-column:2;grid-row:2;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
+#globo{width:min(46vh,34vw);height:min(46vh,34vw);cursor:grab;touch-action:none}
+#risposta{max-width:620px;min-height:3em;text-align:center;font-size:15px;color:var(--ink);margin-top:6px;white-space:pre-wrap;
+  max-height:22vh;overflow:auto}
+#risposta.muto{color:var(--muto);font-size:13px;letter-spacing:.04em}
+#cervello{width:100%;height:min(38vh,340px)}
+.riga{color:var(--muto);font-size:12.5px}
+#stato{font:700 20px Orbitron,Menlo,monospace;letter-spacing:.08em;color:var(--c1);text-shadow:0 0 12px rgba(var(--rgb1),.45)}
+#onda{width:100%;height:46px}
+#ora{font:700 clamp(40px,4.8vw,64px)/1 Orbitron,Menlo,monospace;color:#f2f7ff;text-shadow:0 0 18px rgba(var(--rgb1),.35)}
+#data{color:var(--muto);margin-top:4px}
+.grande{font:700 30px Orbitron,Menlo,monospace;color:#f2f7ff}
+ul{list-style:none;margin:0;padding:0}li{padding:3px 0;font-size:13px}
+.ev{color:var(--c1);font-family:Menlo,monospace;font-size:12px;margin-left:8px}
+.stanze{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:flex-end;font-size:13px}
+.stanze b{font-family:Orbitron,Menlo,monospace;color:#f2f7ff}
+.alta{color:var(--warn)}
+#basso{grid-column:1/-1;display:grid;grid-template-columns:1fr minmax(360px,1.25fr) 1fr;gap:26px;align-items:center}
+form{display:flex;gap:10px;grid-column:2}
+#q{flex:1;min-width:0;background:rgba(8,26,44,.78);border:1px solid var(--bordo);border-radius:10px;color:var(--ink);padding:12px 16px;font-size:15px;outline:none}
+#q:focus{border-color:var(--c1);box-shadow:0 0 14px rgba(var(--rgb1),.25)}
+.tasto{background:rgba(8,26,44,.78);border:1px solid var(--bordo);color:var(--c1);border-radius:10px;padding:0 16px;font:700 11px Orbitron,Menlo,monospace;letter-spacing:.18em;cursor:pointer;min-height:44px}
+.tasto:hover{border-color:var(--c1)}
+#link{grid-column:3;text-align:right;font-size:12px}#link a{color:var(--muto);text-decoration:none;margin-left:14px}#link a:hover{color:var(--c1)}
+/* ---- UPGRADE: la prima volta MARK I diventa MARK II ---- */
+#up{position:fixed;inset:0;z-index:9;background:#010307;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity 1.2s}
+#up .via{font:700 12px Orbitron,Menlo,monospace;letter-spacing:.45em;color:var(--c1);border:1px solid var(--c1);padding:14px 22px;cursor:pointer;animation:lampeggia 1.6s ease-in-out infinite}
+@keyframes lampeggia{50%{opacity:.45}}
+#upMark{font:900 clamp(48px,9vw,120px) Orbitron,Menlo,monospace;letter-spacing:.08em;color:#9aa6b3;opacity:0;transition:opacity .6s}
+#upMark.oro{background:linear-gradient(180deg,#fff3cc,#f0aa46 55%,#b86e14);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(240,170,70,.7))}
+#upMark.glitch{animation:glitch .09s steps(2) infinite}
+@keyframes glitch{0%{transform:translate(3px,-2px);text-shadow:-6px 0 #ff3b3b,6px 0 #2ea8ff}100%{transform:translate(-3px,2px);text-shadow:6px 0 #ff3b3b,-6px 0 #2ea8ff}}
+#scan{position:fixed;left:0;right:0;height:2px;top:-4px;background:var(--c1);box-shadow:0 0 24px 6px rgba(var(--rgb1),.7);opacity:0}
+#lampo{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:10}
+#upRiga{font:500 12px Orbitron,Menlo,monospace;letter-spacing:.4em;color:var(--muto);min-height:1.2em}
+@media (max-height:640px){#cervello{height:30vh}}
+.nucleo-nota{position:fixed;z-index:12;max-width:min(380px,calc(100vw - 32px));padding:14px 38px 14px 16px;display:none;font-size:13px;line-height:1.5;
+  background:rgba(4,14,26,.94);border:1px solid var(--bordo);border-radius:10px;box-shadow:0 0 24px rgba(var(--rgb1),.2)}
+.nucleo-nota.su{display:block}
+.nucleo-nota b{display:block;font-size:10px;letter-spacing:.16em;color:var(--c1);margin-bottom:6px}
+.nucleo-nota p{margin:0;max-height:40vh;overflow:auto;white-space:pre-wrap}
+.nucleo-nota button{position:absolute;top:8px;right:8px;background:none;border:0;color:var(--muto);font-size:16px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="tutto">
+  <div class="sx" style="grid-row:1/3">
+    <section><h2 id="tCervello">CERVELLO</h2><canvas id="cervello"></canvas></section>
+    <section><h2 data-nome>JARVIS</h2><div id="stato">ASSISTENTE</div><div class="riga" id="motore">pronto</div><canvas id="onda"></canvas></section>
+  </div>
+  <div id="testa"><div id="sigla" data-sigla>J.A.R.V.I.S.</div><div id="mark">MARK II</div></div>
+  <div id="centro"><canvas id="globo" aria-label="Il globo di Jarvis"></canvas>
+    <div id="risposta" class="muto">Scrivi qui sotto, oppure premi PARLA.</div></div>
+  <div class="dx" style="grid-row:1/3" id="destra"><div><div id="ora">--:--</div><div id="data"></div></div></div>
+  <div id="basso">
+    <form id="f" autocomplete="off"><input id="q" data-nome-segnaposto placeholder="Scrivi a Jarvis…">
+      <button type="button" class="tasto" id="mic">PARLA</button><button type="submit" class="tasto">INVIA</button></form>
+    <div id="link"><a href="/telefono">telefono</a><a href="/?classico=1">pannello classico</a><a href="/?upgrade=1">rivedi l'upgrade</a></div>
+  </div>
+</div>
+<div id="up"><div id="upRiga"></div><div id="upMark">MARK I</div><div class="via" id="upVia">TOCCA PER L'UPGRADE</div></div>
+<div id="scan"></div><div id="lampo"></div>
+<script src="/personale.js"></script>
+<script src="/globo.js"></script>
+<script src="/nucleo.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const sp = new URLSearchParams(location.search);
+if (matchMedia('(max-width:700px)').matches && !sp.has('completa')) location.replace('/telefono');
+let CFG = {}, locale = '', stato = 'riposo';
+const globo = GloboDorato($('globo')), cervello = Nucleo($('cervello'));
+fetch('/config').then(r => r.json()).then(c => { CFG = c; applicaPersonale(c); }).catch(() => {});
+
+// ---- ora ----
+const GIORNI = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
+const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+function tick() { const d = new Date(); $('ora').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  $('data').textContent = GIORNI[d.getDay()] + ' ' + d.getDate() + ' ' + MESI[d.getMonth()]; }
+tick(); setInterval(tick, 5000);
+
+// ---- stato di Jarvis: globo, cervello, scritta e onda ----
+const SCRITTE = {riposo: 'ASSISTENTE', ascolto: 'TI ASCOLTO', elabora: 'CI PENSO', parla: 'PARLA'};
+function aggiornaStato() { const s = locale || stato; globo.stato = s; cervello.stato = s === 'elabora' ? 'pensa' : s; $('stato').textContent = SCRITTE[s] || 'ASSISTENTE'; }
+setInterval(async () => { try { stato = (await (await fetch('/interazione')).json()).stato || 'riposo'; aggiornaStato(); } catch (_) {} }, 1200);
+setInterval(async () => { try { const d = await (await fetch('/stato')).json(); $('motore').textContent = 'cervello: ' + (d.motore || '—') + ' · ' + (d.ragionamento || 'rapido'); } catch (_) {} }, 15000);
+(function onda() {
+  const c = $('onda'), g = c.getContext('2d'); let t = 0;
+  (function ciclo() { const W = c.clientWidth, H = c.clientHeight; if (c.width !== W) { c.width = W; c.height = H; }
+    const s = locale || stato, forza = s === 'parla' ? 1 : s === 'ascolto' ? .6 : s === 'elabora' ? .35 : .08; t += .06;
+    g.clearRect(0, 0, W, H); g.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--c1'); g.lineWidth = 1.5; g.beginPath();
+    for (let x = 0; x <= W; x += 3) { const y = H / 2 + Math.sin(x * .045 + t * 3) * forza * H * .32 * Math.sin(x / W * Math.PI) + Math.sin(x * .11 - t * 5) * forza * 3; x ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.stroke(); requestAnimationFrame(ciclo); })();
+})();
+
+// ---- riquadri a destra: gli stessi del telefono, solo quelli che ci sono ----
+async function riquadri() {
+  try {
+    const d = await (await fetch('/telefono/dati')).json(), q = d.dati, h = [];
+    if (q.meteo) { const m = q.meteo; h.push(`<section><h2>METEO</h2><div class="grande">${m.gradi}° <span style="font-size:15px;font-family:inherit">${esc(m.cielo)}</span></div><div class="riga">min ${m.min}° · max ${m.max}° · pioggia ${m.pioggia ?? '—'}% · domani ${m.domani.min}°/${m.domani.max}°</div></section>`); }
+    if (q.agenda) { const l = xs => xs.slice(0, 3).map(e => `<li>${esc(e.titolo)}<span class="ev">${e.ora || 'tutto il giorno'}</span></li>`).join('');
+      h.push(`<section><h2>AGENDA</h2><ul>${l(q.agenda.oggi) || '<li class="riga">oggi niente in programma</li>'}${q.agenda.domani.length ? '<li class="riga">domani</li>' + l(q.agenda.domani) : ''}</ul></section>`); }
+    if (q.casa) { const c = q.casa;
+      h.push(`<section><h2>CASA</h2><div class="stanze">${c.stanze.map(s => `<span>${esc(s.nome)} <b>${s.temp != null ? String(s.temp).replace('.', ',') + '°' : '—'}</b>${s.co2 != null ? ` <span class="${s.co2 >= 1200 ? 'alta' : 'riga'}">CO₂ ${s.co2}</span>` : ''}</span>`).join('')}</div>
+        <div class="riga">${c.persone.filter(p => p.in_casa).map(p => esc(p.nome)).join(', ') || 'nessuno'} in casa · ${c.luci_accese ? c.luci_accese + ' luci accese' : 'luci spente'}</div></section>`); }
+    const av = q.avvisi || [];
+    h.push(`<section><h2>AVVISI</h2><ul>${av.length ? av.slice(0, 4).map(a => `<li>${esc(a.testo)}</li>`).join('') : '<li class="riga">tutto tranquillo</li>'}</ul></section>`);
+    $('destra').innerHTML = $('destra').firstElementChild.outerHTML + h.join('');
+    tick();
+  } catch (_) {}
+}
+riquadri(); setInterval(riquadri, 30000);
+$('cervello').addEventListener('click', e => cervello.tocca && cervello.tocca(e.clientX, e.clientY));
+fetch('/cervello').then(r => r.json()).then(d => { $('tCervello').textContent = 'CERVELLO · ' + (d.nodi || []).length + ' APPUNTI'; }).catch(() => {});
+
+// ---- conversazione: scrivi o parla, risponde a voce ----
+let ac = null, sorgente = null;
+function audio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (_) {} return ac; }
+function segnala(s, durata) { fetch('/interazione', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(durata ? {stato: s, durata} : {stato: s})}).catch(() => {}); }
+async function parla(testo) {
+  if (!audio() || !testo) return;
+  try { const r = await fetch('/tts', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({text: testo})});
+    if (!r.ok) return; const buf = await ac.decodeAudioData(await r.arrayBuffer());
+    try { sorgente && sorgente.stop(); } catch (_) {}
+    sorgente = ac.createBufferSource(); sorgente.buffer = buf; sorgente.connect(ac.destination);
+    locale = 'parla'; aggiornaStato(); segnala('parla', buf.duration + .5);
+    sorgente.onended = () => { if (locale === 'parla') { locale = ''; aggiornaStato(); } }; sorgente.start(); } catch (_) {}
+}
+async function chiedi(q) {
+  $('risposta').className = ''; $('risposta').textContent = 'Ci penso…'; locale = 'elabora'; aggiornaStato();
+  try { const d = await (await fetch('/chat', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({message: q})})).json();
+    locale = ''; aggiornaStato(); $('risposta').textContent = d.reply || ''; if (d.neuroni) cervello.accendi(d.neuroni); parla(d.reply); setTimeout(riquadri, 1500);
+  } catch (_) { locale = ''; aggiornaStato(); $('risposta').textContent = 'Il cervello non risponde: controlla che Jarvis sia acceso.'; }
+}
+$('f').onsubmit = e => { e.preventDefault(); audio(); const q = $('q').value.trim(); if (!q) return; $('q').value = ''; chiedi(q); };
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let rec = null;
+$('mic').onclick = () => {
+  audio();
+  if (!SR || !window.isSecureContext) { $('risposta').className = 'muto'; $('risposta').textContent = 'Il microfono della pagina funziona con Chrome sul computer di Jarvis (localhost). Oppure scrivi.'; return; }
+  if (rec) { rec.stop(); return; }
+  rec = new SR(); rec.lang = 'it-IT'; rec.interimResults = true;
+  rec.onstart = () => { locale = 'ascolto'; aggiornaStato(); segnala('ascolto'); $('risposta').className = ''; $('risposta').textContent = 'Ti ascolto…'; };
+  rec.onresult = e => { let t = ''; for (const r of e.results) t += r[0].transcript; $('risposta').textContent = t; if (e.results[e.results.length - 1].isFinal) { rec.stop(); chiedi(t); } };
+  rec.onerror = () => { $('risposta').textContent = 'Non ti ho sentito, riprova.'; };
+  rec.onend = () => { rec = null; if (locale === 'ascolto') { locale = ''; aggiornaStato(); } segnala('fine_ascolto'); };
+  rec.start();
+};
+$('globo').addEventListener('click', () => { if (!globo.trascinato && locale === 'parla') { try { sorgente.stop(); } catch (_) {} } });
+
+// ---- UPGRADE: la prima volta (o con ?upgrade=1) MARK I diventa MARK II ----
+function suonoUpgrade(a) {
+  const t0 = a.currentTime + .05, v = a.createGain(); v.gain.value = .25; v.connect(a.destination);
+  const o = a.createOscillator(), g = a.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(70, t0); o.frequency.exponentialRampToValueAtTime(420, t0 + 2.8);
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.18, t0 + 2.2); g.gain.linearRampToValueAtTime(0, t0 + 3.0); o.connect(g); g.connect(v); o.start(t0); o.stop(t0 + 3.1);
+  [220, 331, 587].forEach((f, i) => { const s = a.createOscillator(), e = a.createGain(); s.type = 'triangle'; s.frequency.value = f;
+    e.gain.setValueAtTime(.0001, t0 + 3); e.gain.exponentialRampToValueAtTime(.5 / (i + 1), t0 + 3.02); e.gain.exponentialRampToValueAtTime(.0001, t0 + 4.6); s.connect(e); e.connect(v); s.start(t0 + 3); s.stop(t0 + 4.7); });
+  const h = a.createOscillator(), he = a.createGain(); h.frequency.value = 55; he.gain.setValueAtTime(.0001, t0 + 3.1); he.gain.exponentialRampToValueAtTime(.12, t0 + 3.6); he.gain.exponentialRampToValueAtTime(.0001, t0 + 6); h.connect(he); he.connect(v); h.start(t0 + 3.1); h.stop(t0 + 6.1);
+}
+// animazione fatta a mano (un passo ogni 16 ms): parte, va da 0 a 1 in durata ms, poi si ferma
+function anima(durata, passo) { const da = Date.now(); (function f() { const k = Math.min(1, (Date.now() - da) / durata); passo(k); if (k < 1) setTimeout(f, 16); })(); }
+function upgrade() {
+  const a = audio(); if (a) try { suonoUpgrade(a); } catch (_) {}
+  const riga = $('upRiga'), m = $('upMark'), scan = $('scan'), lampo = $('lampo'), passi = ['SCANSIONE DEI SISTEMI', 'NUOVO NUCLEO RILEVATO', 'INSTALLAZIONE MARK II'];
+  $('upVia').style.display = 'none'; m.style.opacity = 1;
+  anima(2800, k => { scan.style.opacity = k < 1 ? 1 : 0; scan.style.top = ((k * 2) % 1 * 100) + '%'; });
+  passi.forEach((p, i) => setTimeout(() => riga.textContent = p, 300 + i * 850));
+  setTimeout(() => m.classList.add('glitch'), 2300);
+  setTimeout(() => { m.classList.remove('glitch'); m.textContent = 'MARK II'; m.classList.add('oro'); riga.textContent = 'UPGRADE COMPLETATO';
+    anima(700, k => { lampo.style.opacity = .85 * (1 - k); }); }, 3000);
+  setTimeout(() => { globo.nasci(2600); $('up').style.opacity = 0; }, 4600);
+  setTimeout(() => { $('up').remove(); localStorage.setItem('jarvis_mark2', '1'); }, 5800);
+}
+if ((localStorage.getItem('jarvis_mark2') && !sp.has('upgrade')) || sp.get('upgrade') === '0') { $('up').remove(); globo.nasci(1800); }
+else if (sp.get('upgrade') === 'auto') upgrade();      // senza tocco (niente suono): per provarla
+else { $('upVia').onclick = upgrade; }
+</script>
+</body>
+</html>

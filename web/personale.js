@@ -5,7 +5,7 @@ window.applicaPersonale = function (c) {
   const nome = c.assistente || 'Jarvis', sigla = c.sigla || 'J.A.R.V.I.S.';
   document.title = nome;
   document.querySelectorAll('[data-sigla]').forEach(e => e.firstChild.nodeValue = sigla);
-  document.querySelectorAll('[data-nome]').forEach(e => e.textContent = e.textContent.replace(/Jarvis/g, nome));
+  document.querySelectorAll('[data-nome]').forEach(e => e.textContent = e.textContent.replace(/jarvis/gi, m => m === m.toUpperCase() ? nome.toUpperCase() : nome));
   document.querySelectorAll('[data-nome-segnaposto]').forEach(e => e.placeholder = e.placeholder.replace(/Jarvis/g, nome));
   const h = (c.colore || '').replace('#', '');
   if (!/^[0-9a-f]{6}$/i.test(h) || h.toLowerCase() === '2ea8ff') return;     // blu di base: niente da cambiare

@@ -661,7 +661,9 @@ class H(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(dati)
         elif percorso in ("/", "/index.html"):
-            dati = (CARTELLA / "web" / "index.html").read_bytes()
+            # MARK II: il pannello nuovo (web/mark2.html); quello di prima con /?classico=1 (o /index.html)
+            classico = percorso == "/index.html" or "classico=1" in self.path
+            dati = (CARTELLA / "web" / ("index.html" if classico else "mark2.html")).read_bytes()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.end_headers()
