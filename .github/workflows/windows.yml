@@ -57,6 +57,18 @@ jobs:
           curl -s -m 20 http://127.0.0.1:8765/telefono | grep -q "MARK II" || { echo "pagina del telefono NON trovata"; exit 1; }
           curl -s -m 60 http://127.0.0.1:8765/telefono/dati | python3 -c "import json,sys; d=json.load(sys.stdin); assert {'avvisi','servizi'} <= set(d['riquadri']), d; print('riquadri del telefono OK:', d['riquadri'])"
           cat avvio.txt
+      - name: MARK II prende impostazioni e appunti dal Jarvis di prima
+        run: |
+          mkdir -p ~/Desktop/jarvis-vecchio/cervello /tmp/jarvis-nuovo
+          touch ~/Desktop/jarvis-vecchio/jarvis_nucleo.py
+          printf "GROQ_API_KEY=chiave-vecchia\nNOME=Prova\n" > ~/Desktop/jarvis-vecchio/.env
+          echo "- 01/12/2026 10:00 appunto di prova" > ~/Desktop/jarvis-vecchio/cervello/note.md
+          cp importa.py jarvis_nucleo.py .env.example /tmp/jarvis-nuovo/
+          python3 /tmp/jarvis-nuovo/importa.py --si
+          grep -q "NOME=Prova" /tmp/jarvis-nuovo/.env || { echo "impostazioni NON importate"; exit 1; }
+          grep -q "appunto di prova" /tmp/jarvis-nuovo/cervello/note.md || { echo "appunti NON importati"; exit 1; }
+          test -f ~/Desktop/jarvis-vecchio/.env || { echo "la cartella vecchia è stata toccata"; exit 1; }
+          echo "importazione OK, cartella vecchia intatta"
       - name: Python 3.9 viene fermato con un messaggio chiaro
         run: |
           python3.9 --version 2>/dev/null || brew install python@3.9 >/dev/null 2>&1 || true

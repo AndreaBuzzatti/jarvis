@@ -45,6 +45,9 @@ REQ="-r requirements.txt"
 [ "$(uname)" = "Darwin" ] && REQ="$REQ -r requirements-hud.txt"
 .venv/bin/python -m pip install $REQ --disable-pip-version-check || ferma "Installazione dei pacchetti NON riuscita (vedi gli errori qui sopra)."
 
+# ---- MARK II: c'era già un Jarvis? Porto qui .env, appunti, voce e modelli (niente da riscaricare)
+.venv/bin/python importa.py || true
+
 # ---- 3. modelli: voce Kokoro e orecchio Vosk ---------------------------------------------------------
 echo "[3/4] Scarico la voce e l'orecchio di Jarvis, circa 400 MB, una volta sola..."
 .venv/bin/python scarica_modelli.py || ferma "Scaricamento dei modelli non riuscito: rilancia, riprende da dove si era fermato."

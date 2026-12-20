@@ -45,6 +45,9 @@ echo [2/5] Installo i pacchetti di Jarvis: qualche minuto...
 "%VPY%" -m pip install -r requirements.txt -r requirements-hud.txt --disable-pip-version-check
 if errorlevel 1 goto errore_pip
 
+rem ---- MARK II: c'era gia' un Jarvis? Porto qui .env, appunti, voce e modelli (niente da riscaricare)
+"%VPY%" importa.py
+
 rem ---- 3. Modelli: voce Kokoro e ascolto Vosk, circa 400 MB ---------------------
 echo [3/5] Scarico la voce e l'orecchio di Jarvis, circa 400 MB, una volta sola...
 "%VPY%" scarica_modelli.py

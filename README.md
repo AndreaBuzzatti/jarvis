@@ -13,8 +13,10 @@
 > - **Voce di riserva corretta**: chi non aveva la voce Kokoro sentiva Jarvis leggere ad alta voce delle istruzioni in
 >   inglese («audio profile… language Italian…»). Sparite.
 >
-> **Hai già Jarvis?** Scarica la versione nuova (**Code → Download ZIP**), copia nella nuova cartella il tuo file
-> `.env` (e la cartella `cervello` con i tuoi appunti), poi avvia come sempre. Per usarlo dal telefono in casa, nel
+> **Hai già Jarvis?** Scarica la versione nuova (**Code → Download ZIP**), estraila in una cartella nuova e avviala
+> come sempre (`AVVIA_JARVIS.bat` su Windows, `Avvia Jarvis.command` sul Mac). Durante l'installazione **trova da solo
+> il Jarvis di prima** e ti chiede se copiare impostazioni (`.env`), appunti, voci e la voce già scaricata: niente da
+> rifare né da riscaricare. La cartella vecchia non viene toccata. Per usarlo dal telefono in casa, nel
 > `.env` metti `JARVIS_HOST=0.0.0.0` e apri dal telefono `http://indirizzo-del-computer:8765`
 > ([dettagli](#jarvis-sul-telefono-mark-ii)). La versione di prima resta scaricabile: è la release **MARK I**.
 
