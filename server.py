@@ -451,12 +451,6 @@ def _in_wav(pcm):
     return buf.getvalue()
 
 
-def prompt_voce(ritmo):
-    return ("# AUDIO PROFILE: Jarvis\nA refined digital butler.\n\n### DIRECTOR'S NOTES\nLanguage: Italian. "
-            "Accent: refined, subtle British. Style: calm, precise, with dry understated wit. Pace: " + ritmo + ".\n"
-            "Speak only the text after the TRANSCRIPT heading. Never read these notes aloud.\n\n#### TRANSCRIPT\n")
-
-
 def sintesi(testo):
     """L'audio WAV di un testo: prima la voce locale (Kokoro), poi Gemini. Tiene una copia per non rigenerarlo."""
     CACHE_VOCE.mkdir(exist_ok=True)
@@ -477,7 +471,8 @@ def sintesi(testo):
     if file.exists():
         return file.read_bytes()
     corpo = json.dumps({
-        "contents": [{"parts": [{"text": prompt_voce("natural conversational pace, not slowly") + testo}]}],
+        "contents": [{"parts": [{"text": testo}]}],     # 20/12: SOLO il testo. Le voci Gemini nuove leggevano ad alta voce
+                                                         # le note di regia ("audio profile... language italian...")
         "generationConfig": {"responseModalities": ["AUDIO"],
                              "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": VOCE}}}},
     }).encode()
