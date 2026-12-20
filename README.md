@@ -24,7 +24,7 @@
 > ([dettagli](#jarvis-sul-telefono-mark-ii)). La versione di prima resta scaricabile: è la release **MARK I**.
 
 Un assistente personale **in italiano**, ispirato al maggiordomo digitale dei film: lo chiami con la voce
-("Svegliati Jarvis"), gli scrivi da una pagina web con il nucleo animato, lo usi dallo smartphone o da Telegram,
+("Svegliati Jarvis"), gli scrivi dal pannello con il globo dorato, lo usi dallo smartphone o da Telegram,
 e ti tiene d'occhio la posta. Funziona con **servizi gratuiti** e la voce gira **sul tuo computer**.
 
 > 📌 **Prima di tutto: non è un'app per il telefono.**
@@ -64,7 +64,7 @@ e ti tiene d'occhio la posta. Funziona con **servizi gratuiti** e la voce gira *
 | | |
 |---|---|
 | 🎙️ **Voce** | Dì *"Svegliati Jarvis"* e parla. Ascolto della parola di risveglio offline (Vosk), voce naturale locale (Kokoro). Con *"Svegliati Jarvis, sono a casa"* ti dà il bentornato con il meteo. |
-| 🖥️ **Pagina web** | Il pannello J.A.R.V.I.S. con il nucleo di neuroni animato, ora, meteo, stato dei servizi e la rete dei tuoi appunti. Si apre nel browser, anche come "app" sulla schermata Home dello smartphone. |
+| 🖥️ **Pannello web** | Il pannello MARK II: globo dorato, rete dei tuoi appunti, stato di Jarvis, ora, meteo, agenda, avvisi e casa 3D (con Home Assistant). Si apre nel browser, anche come "app" su tablet. |
 | 📱 **Jarvis sul telefono** (MARK II) | Pagina per lo smartphone con il globo e i riquadri: avvisi, meteo, agenda, casa (Home Assistant), appunti e servizi, solo quelli che hai. [Come si usa](#jarvis-sul-telefono-mark-ii). |
 | 🎨 **Personalizzazione** (MARK II.1) | Nome, voce, colore e personalità del tuo assistente, i tuoi comandi senza programmare ed estensioni per chi programma. [Come si fa](#personalizza-il-tuo-assistente-mark-ii1). |
 | 🧠 **Cervello gratuito** | Risposte veloci con **Groq** ([vedi sotto](#il-cervello-groq-con-la-q)), Gemini di riserva. *"Jarvis ragiona"* attiva la modalità di ragionamento approfondito. Ricerca sul web facoltativa (Tavily). |
@@ -146,19 +146,20 @@ Il **globo** cambia colore con quello che fa Jarvis: blu a riposo, oro mentre as
 
 <img src="immagini/globo.jpg" alt="Il globo di Jarvis a riposo, in ascolto e mentre parla" width="900">
 
-### Versione web: Mac, nel browser
-La pagina completa: nucleo animato al centro, ora, meteo, batteria e servizi a sinistra, suggerimenti a destra,
-la chat in basso. Le linee sottili sullo sfondo sono la rete dei tuoi appunti.
+### Su tablet
+Lo stesso pannello, a tutto schermo: aggiungilo alla schermata Home e diventa un'app.
 
-<img src="immagini/mac.jpg" alt="Jarvis nel browser del Mac" width="900">
+<img src="immagini/mark2-tablet.jpg" alt="Il pannello MARK II su tablet" width="800">
 
-### Versione web: tablet
-<img src="immagini/tablet.jpg" alt="Jarvis su tablet" width="800">
+### Su smartphone
+La pagina pensata per il telefono: globo in alto, riquadri sotto, si scrive o si detta con la tastiera.
 
-### Versione web: smartphone
-Il nucleo in alto e la chat in basso, da aggiungere alla schermata Home come un'app.
+<img src="immagini/mark2-smartphone.jpg" alt="Jarvis MARK II su smartphone" width="300">
 
-<img src="immagini/smartphone.jpg" alt="Jarvis su smartphone" width="300">
+### Il pannello classico (MARK I)
+La pagina di prima c'è ancora, per chi la preferisce: `http://localhost:8765/?classico=1`.
+
+<img src="immagini/mac.jpg" alt="Il pannello classico di Jarvis nel browser" width="700">
 
 ---
 
@@ -453,7 +454,11 @@ I servizi si aspettano il progetto in `~/jarvis`: se è altrove, modifica le rig
 | `controlla_posta.py` | il controllo periodico della posta con avviso su Telegram |
 | `cervello.py` | gli appunti: ricerca per significato e rete disegnata nella pagina |
 | `voce_locale.py` | la voce Kokoro (miscela di due voci, una italiana) |
-| `web/index.html` | la pagina J.A.R.V.I.S. |
+| `web/mark2.html` | il pannello MARK II (globo `globo.js`, cervello `nucleo.js`, casa 3D `casa3d.js`, suono dell'upgrade `suoni.js`) |
+| `web/telefono.html`, `telefono.py` | la pagina del telefono e i suoi riquadri |
+| `personalizzazione.py`, `web/personale.js`, `personalizza/` | nome, voce, colore, personalità, comandi ed estensioni |
+| `importa.py` | porta impostazioni, appunti e voce dal Jarvis di prima |
+| `web/index.html` | il pannello classico (MARK I) |
 | `jarvis_hud.py`, `jarvis_nucleo.py`, `jarvis_finestre.py`, `jarvis_note.py` | l'HUD per Mac e Windows: pannello, globo, finestre a vetro, note |
 | `impostazioni.py` | legge il file `.env` |
 | `piattaforma.py` | le differenze tra Mac, Windows e Linux (audio, voce di riserva, batteria, app in primo piano) |

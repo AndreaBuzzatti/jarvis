@@ -206,7 +206,7 @@ function upgrade() {
   setTimeout(() => { globo.nasci(2600); $('up').style.opacity = 0; }, 4600);
   setTimeout(() => { $('up').remove(); localStorage.setItem('jarvis_mark2', '1'); }, 5800);
 }
-if ((localStorage.getItem('jarvis_mark2') && !sp.has('upgrade')) || sp.get('upgrade') === '0') { $('up').remove(); globo.nasci(1800); }
+if ((localStorage.getItem('jarvis_mark2') && !sp.has('upgrade')) || sp.get('upgrade') === '0') { $('up').remove(); if (sp.get('upgrade') !== '0') globo.nasci(1800); }   // =0: globo già formato (foto)
 else if (sp.get('upgrade') === 'auto') upgrade();      // senza tocco (niente suono): per provarla
 else { $('upVia').onclick = upgrade; }
 </script>
