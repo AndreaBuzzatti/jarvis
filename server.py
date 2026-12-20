@@ -12,6 +12,7 @@ from pathlib import Path
 
 import cervello
 import chiavi
+import telefono
 import voce_locale
 from impostazioni import CARTELLA, HOST, PORTA, env, nome_utente, titolo
 
@@ -646,6 +647,14 @@ class H(BaseHTTPRequestHandler):
             self._json(NOTA)
         elif percorso == "/rientro":
             self._json({"testo": testo_rientro()})
+        elif percorso == "/telefono/dati":             # MARK II: i riquadri del telefono (telefono.py)
+            self._json(telefono.dati(env, stato()["servizi"], posta_importante()))
+        elif percorso in ("/telefono", "/telefono/"):
+            dati = (CARTELLA / "web" / "telefono.html").read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(dati)
         elif percorso in ("/", "/index.html"):
             dati = (CARTELLA / "web" / "index.html").read_bytes()
             self.send_response(200)

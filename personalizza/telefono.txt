@@ -1,0 +1,11 @@
+# Jarvis sul telefono (http://indirizzo-del-computer:8765/telefono): quali riquadri e in che ordine.
+# Scrivi i nomi separati da virgole. Quelli che mancano non si vedono.
+# Un riquadro compare solo se c'è quello che serve:
+#   avvisi   sempre
+#   meteo    con LAT e LON nel file .env
+#   agenda   con CALENDARIO_ICAL nel file .env
+#   casa     con HA_URL e HA_TOKEN nel file .env (Home Assistant)
+#   appunti  quando hai degli appunti ("Jarvis, appunta che...")
+#   servizi  sempre: cosa è acceso e cosa no
+
+avvisi, meteo, agenda, casa, appunti, servizi

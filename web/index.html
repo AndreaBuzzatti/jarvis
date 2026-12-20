@@ -138,6 +138,8 @@ button:hover,button:focus-visible{background:rgba(var(--rgb1),.15);outline:0;box
 </div>
 <div id="nota" role="dialog" aria-label="Nota del cervello"><button type="button" id="notaX" aria-label="Chiudi">×</button><h3 id="notaT"></h3><p id="notaP"></p></div>
 <script>
+// MARK II: sul telefono la pagina pensata per lo schermo piccolo (/telefono). ?completa=1 tiene questa.
+if(matchMedia('(max-width:700px)').matches&&!/[?&]completa=1/.test(location.search))location.replace('/telefono');
 // ===== Impostazioni facili da cambiare =====
 const SVEGLIA = new URLSearchParams(location.search).has('sveglia');   // aperta con "Sveglia Jarvis"
 function segnala(s){try{fetch('/interazione',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({stato:s})}).catch(()=>{})}catch(_){}}
