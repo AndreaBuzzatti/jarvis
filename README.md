@@ -1,24 +1,22 @@
-# J.A.R.V.I.S. 1.0 Base
+# J.A.R.V.I.S. MARK II
 
-> 🆕 **Aggiornamento dell'11 dicembre 2026: grazie alle vostre segnalazioni!**
-> Molti di voi lo hanno provato, soprattutto su Windows, e mi avete scritto cosa non andava. Oggi ho caricato le correzioni:
-> - **Windows, voce e risveglio più veloci**: ogni scambio tra l'orecchio e Jarvis perdeva circa 2 secondi (risposte a
->   scatti, "Svegliati Jarvis" lento). Corretto e misurato.
-> - **Un solo file da aprire**: su Windows **`AVVIA_JARVIS.bat`**, sul Mac **`Avvia Jarvis.command`**. La prima volta
->   installa tutto e ti chiede la chiave, poi accende Jarvis.
-> - **Niente più file `.env` da creare o rinominare a mano**: Jarvis lo prepara da solo (sistema anche il `.env.txt` del
->   Blocco note), ti chiede la chiave nella finestra e la prova subito.
-> - **Chiave sbagliata?** Ora Jarvis lo dice chiaramente, all'accensione e nelle risposte.
-> - **La finestra non si chiude più di colpo** quando c'è un errore: resta aperta con il messaggio.
-> - **Microfono e altoparlanti**: si possono scegliere, e c'è **`PROVA_AUDIO`** per provarli
->   ([vedi sotto](#microfono-consigli-contro-eco-e-rumori)).
-> - **Mac e Linux**: nuovo `installa.sh`, che controlla la versione di Python (3.10–3.13) e si ferma con un messaggio
->   chiaro se qualcosa non va, invece di dire comunque di aprire la pagina.
-> - Telegram e posta compaiono come "non configurato (facoltativo)", non più come errori.
-> - **Voce più chiara**: orari, euro, gradi, percentuali e sigle detti a parole (non più "km barra H" o
->   "freccia destra"), e le parole inglesi e le marche pronunciate in inglese invece che all'italiana.
+> 🆕 **MARK II – 20 dicembre 2026: Jarvis sul telefono, per tutti.**
+> - **Una pagina nuova per lo smartphone** (`/telefono`): in alto il globo di Jarvis (tocchi e scrivi, o detti con il
+>   microfono della tastiera), sotto dei riquadri che **compaiono solo se hai quello che serve**:
+>   **avvisi**, **meteo** (con `LAT` e `LON`), **agenda** di oggi e domani (con l'indirizzo iCal del tuo calendario),
+>   **casa** (se hai Home Assistant: stanze con gradi, umidità e CO₂, chi c'è, luci accese, finestre aperte),
+>   **appunti** e **servizi**. Senza sensori in casa va benissimo lo stesso: vedi solo i riquadri che ti servono.
+> - Dal telefono la pagina si apre **da sola**: basta l'indirizzo di sempre. Il tasto «pannello» riporta a quella completa.
+> - **Scegli tu** quali riquadri vedere e in che ordine: file `personalizza/telefono.txt`.
+> - **Home Assistant in sola lettura**: Jarvis legge le tue *aree* (niente da configurare stanza per stanza) e non
+>   comanda nessun dispositivo.
+> - **Voce di riserva corretta**: chi non aveva la voce Kokoro sentiva Jarvis leggere ad alta voce delle istruzioni in
+>   inglese («audio profile… language Italian…»). Sparite.
 >
-> Se avevi già scaricato Jarvis: riscaricalo (**Code → Download ZIP**) e copia nella nuova cartella il tuo file `.env`.
+> **Hai già Jarvis?** Scarica la versione nuova (**Code → Download ZIP**), copia nella nuova cartella il tuo file
+> `.env` (e la cartella `cervello` con i tuoi appunti), poi avvia come sempre. Per usarlo dal telefono in casa, nel
+> `.env` metti `JARVIS_HOST=0.0.0.0` e apri dal telefono `http://indirizzo-del-computer:8765`
+> ([dettagli](#jarvis-sul-telefono-mark-ii)). La versione di prima resta scaricabile: è la release **MARK I**.
 
 Un assistente personale **in italiano**, ispirato al maggiordomo digitale dei film: lo chiami con la voce
 ("Svegliati Jarvis"), gli scrivi da una pagina web con il nucleo animato, lo usi dallo smartphone o da Telegram,
@@ -62,6 +60,7 @@ e ti tiene d'occhio la posta. Funziona con **servizi gratuiti** e la voce gira *
 |---|---|
 | 🎙️ **Voce** | Dì *"Svegliati Jarvis"* e parla. Ascolto della parola di risveglio offline (Vosk), voce naturale locale (Kokoro). Con *"Svegliati Jarvis, sono a casa"* ti dà il bentornato con il meteo. |
 | 🖥️ **Pagina web** | Il pannello J.A.R.V.I.S. con il nucleo di neuroni animato, ora, meteo, stato dei servizi e la rete dei tuoi appunti. Si apre nel browser, anche come "app" sulla schermata Home dello smartphone. |
+| 📱 **Jarvis sul telefono** (MARK II) | Pagina per lo smartphone con il globo e i riquadri: avvisi, meteo, agenda, casa (Home Assistant), appunti e servizi, solo quelli che hai. [Come si usa](#jarvis-sul-telefono-mark-ii). |
 | 🧠 **Cervello gratuito** | Risposte veloci con **Groq** ([vedi sotto](#il-cervello-groq-con-la-q)), Gemini di riserva. *"Jarvis ragiona"* attiva la modalità di ragionamento approfondito. Ricerca sul web facoltativa (Tavily). |
 | 📝 **Appunti** | *"Appunta: …"* salva una nota; *"Cosa ho scritto su …?"* la ritrova per significato, non solo per parole. |
 | ✉️ **Posta** | *"Ci sono email importanti?"* riassume la casella Gmail. Ogni mezz'ora Jarvis ti avvisa su Telegram solo delle email che contano (proposte, scadenze, persone che aspettano una risposta). Sola lettura: non tocca mai le tue email. |
@@ -69,6 +68,23 @@ e ti tiene d'occhio la posta. Funziona con **servizi gratuiti** e la voce gira *
 | 💠 **HUD sulla scrivania** | Sulla scrivania del Mac (e, in prova, di Windows): pannello blu trasparente (ora, meteo, batteria, servizi, posta), un globo indipendente che cambia colore quando Jarvis ascolta, pensa o parla, finestre a vetro (posta importante, rete degli appunti, conversazione) che si dissolvono quando lavori in un'altra app, e la finestra delle note da copiare. |
 
 ---
+
+
+## Jarvis sul telefono (MARK II)
+
+1. Nel file `.env`: `JARVIS_HOST=0.0.0.0` (così il telefono di casa può raggiungere Jarvis; **mai** aprirlo a internet).
+2. Sul telefono, collegato allo **stesso Wi-Fi**, apri `http://indirizzo-del-computer:8765` (l'indirizzo lo trovi nelle
+   impostazioni di rete del computer, per esempio `192.168.1.20`). Si apre la pagina del telefono; con **Condividi →
+   Aggiungi alla schermata Home** diventa un'app.
+3. Riquadri facoltativi, nel `.env`:
+   - `LAT` e `LON` → **meteo**;
+   - `CALENDARIO_ICAL` → **agenda**: Google Calendar → Impostazioni → il tuo calendario → «Indirizzo segreto in formato
+     iCal» (più calendari separati da virgole);
+   - `HA_URL` e `HA_TOKEN` → **casa**: Home Assistant → il tuo profilo → Sicurezza → «Token di accesso a lunga durata».
+4. Ordine e scelta dei riquadri: `personalizza/telefono.txt`.
+
+**Perché sul telefono si scrive e non si parla?** I browser del telefono danno il microfono solo alle pagine protette
+(https), e l'indirizzo di casa non lo è. Si detta benissimo con il **microfono della tastiera** del telefono.
 
 ## Come appare
 
@@ -433,3 +449,27 @@ Jarvis è un progetto amatoriale non collegato a Marvel o Disney.
 ## Offrimi un caffè
 
 Jarvis base è gratis e lo resterà. Se ti è stato utile e ti va di supportare il progetto, puoi [offrirmi un caffè qui](https://ko-fi.com/andreabuzzatti). Non è obbligatorio, e grazie comunque 🙏
+
+---
+
+## Aggiornamenti precedenti
+
+> 🆕 **Aggiornamento dell'11 dicembre 2026: grazie alle vostre segnalazioni!**
+> Molti di voi lo hanno provato, soprattutto su Windows, e mi avete scritto cosa non andava. Oggi ho caricato le correzioni:
+> - **Windows, voce e risveglio più veloci**: ogni scambio tra l'orecchio e Jarvis perdeva circa 2 secondi (risposte a
+>   scatti, "Svegliati Jarvis" lento). Corretto e misurato.
+> - **Un solo file da aprire**: su Windows **`AVVIA_JARVIS.bat`**, sul Mac **`Avvia Jarvis.command`**. La prima volta
+>   installa tutto e ti chiede la chiave, poi accende Jarvis.
+> - **Niente più file `.env` da creare o rinominare a mano**: Jarvis lo prepara da solo (sistema anche il `.env.txt` del
+>   Blocco note), ti chiede la chiave nella finestra e la prova subito.
+> - **Chiave sbagliata?** Ora Jarvis lo dice chiaramente, all'accensione e nelle risposte.
+> - **La finestra non si chiude più di colpo** quando c'è un errore: resta aperta con il messaggio.
+> - **Microfono e altoparlanti**: si possono scegliere, e c'è **`PROVA_AUDIO`** per provarli
+>   ([vedi sotto](#microfono-consigli-contro-eco-e-rumori)).
+> - **Mac e Linux**: nuovo `installa.sh`, che controlla la versione di Python (3.10–3.13) e si ferma con un messaggio
+>   chiaro se qualcosa non va, invece di dire comunque di aprire la pagina.
+> - Telegram e posta compaiono come "non configurato (facoltativo)", non più come errori.
+> - **Voce più chiara**: orari, euro, gradi, percentuali e sigle detti a parole (non più "km barra H" o
+>   "freccia destra"), e le parole inglesi e le marche pronunciate in inglese invece che all'italiana.
+>
+> Se avevi già scaricato Jarvis: riscaricalo (**Code → Download ZIP**) e copia nella nuova cartella il tuo file `.env`.

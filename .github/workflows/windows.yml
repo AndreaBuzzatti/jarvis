@@ -54,6 +54,8 @@ jobs:
           head -c 4 voce.wav | grep -q RIFF && echo "voce OK"
           curl -s -m 60 -X POST http://127.0.0.1:8765/chat -H "Content-Type: application/json" -d '{"message":"ciao"}' | tee chat.txt
           grep -q "chiave GROQ_API_KEY" chat.txt && echo "chiave sbagliata spiegata OK"
+          curl -s -m 20 http://127.0.0.1:8765/telefono | grep -q "MARK II" || { echo "pagina del telefono NON trovata"; exit 1; }
+          curl -s -m 60 http://127.0.0.1:8765/telefono/dati | python3 -c "import json,sys; d=json.load(sys.stdin); assert {'avvisi','servizi'} <= set(d['riquadri']), d; print('riquadri del telefono OK:', d['riquadri'])"
           cat avvio.txt
       - name: Python 3.9 viene fermato con un messaggio chiaro
         run: |
