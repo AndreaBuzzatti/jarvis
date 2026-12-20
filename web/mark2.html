@@ -65,6 +65,7 @@ form{display:flex;gap:10px;grid-column:2}
 #scan{position:fixed;left:0;right:0;height:2px;top:-4px;background:var(--c1);box-shadow:0 0 24px 6px rgba(var(--rgb1),.7);opacity:0}
 #lampo{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:10}
 #upRiga{font:500 12px Orbitron,Menlo,monospace;letter-spacing:.4em;color:var(--muto);min-height:1.2em}
+#casa3d{display:block;width:100%;height:clamp(140px,22vh,210px);cursor:grab;touch-action:none;margin:-4px 0 4px}
 @media (max-height:640px){#cervello{height:30vh}}
 .nucleo-nota{position:fixed;z-index:12;max-width:min(380px,calc(100vw - 32px));padding:14px 38px 14px 16px;display:none;font-size:13px;line-height:1.5;
   background:rgba(4,14,26,.94);border:1px solid var(--bordo);border-radius:10px;box-shadow:0 0 24px rgba(var(--rgb1),.2)}
@@ -95,6 +96,7 @@ form{display:flex;gap:10px;grid-column:2}
 <script src="/personale.js"></script>
 <script src="/globo.js"></script>
 <script src="/nucleo.js"></script>
+<script src="/casa3d.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -129,19 +131,26 @@ setInterval(async () => { try { const d = await (await fetch('/stato')).json(); 
 // ---- riquadri a destra: gli stessi del telefono, solo quelli che ci sono ----
 async function riquadri() {
   try {
-    const d = await (await fetch('/telefono/dati')).json(), q = d.dati, h = [];
-    if (q.meteo) { const m = q.meteo; h.push(`<section><h2>METEO</h2><div class="grande">${m.gradi}° <span style="font-size:15px;font-family:inherit">${esc(m.cielo)}</span></div><div class="riga">min ${m.min}° · max ${m.max}° · pioggia ${m.pioggia ?? '—'}% · domani ${m.domani.min}°/${m.domani.max}°</div></section>`); }
+    const d = await (await fetch('/telefono/dati')).json(), q = d.dati, h = [], R = {};
+    // l'ordine e la scelta dei riquadri sono quelli di personalizza/telefono.txt (d.riquadri), come sul telefono
+    if (q.meteo) { const m = q.meteo; R.meteo = (`<section><h2>METEO</h2><div class="grande">${m.gradi}° <span style="font-size:15px;font-family:inherit">${esc(m.cielo)}</span></div><div class="riga">min ${m.min}° · max ${m.max}° · pioggia ${m.pioggia ?? '—'}% · domani ${m.domani.min}°/${m.domani.max}°</div></section>`); }
     if (q.agenda) { const l = xs => xs.slice(0, 3).map(e => `<li>${esc(e.titolo)}<span class="ev">${e.ora || 'tutto il giorno'}</span></li>`).join('');
-      h.push(`<section><h2>AGENDA</h2><ul>${l(q.agenda.oggi) || '<li class="riga">oggi niente in programma</li>'}${q.agenda.domani.length ? '<li class="riga">domani</li>' + l(q.agenda.domani) : ''}</ul></section>`); }
+      R.agenda = (`<section><h2>AGENDA</h2><ul>${l(q.agenda.oggi) || '<li class="riga">oggi niente in programma</li>'}${q.agenda.domani.length ? '<li class="riga">domani</li>' + l(q.agenda.domani) : ''}</ul></section>`); }
     if (q.casa) { const c = q.casa;
-      h.push(`<section><h2>CASA</h2><div class="stanze">${c.stanze.map(s => `<span>${esc(s.nome)} <b>${s.temp != null ? String(s.temp).replace('.', ',') + '°' : '—'}</b>${s.co2 != null ? ` <span class="${s.co2 >= 1200 ? 'alta' : 'riga'}">CO₂ ${s.co2}</span>` : ''}</span>`).join('')}</div>
+      R.casa = (`<section><h2>CASA</h2><div id="casa3dPosto"></div><div class="stanze">${c.stanze.map(s => `<span>${esc(s.nome)} <b>${s.temp != null ? String(s.temp).replace('.', ',') + '°' : '—'}</b>${s.co2 != null ? ` <span class="${s.co2 >= 1200 ? 'alta' : 'riga'}">CO₂ ${s.co2}</span>` : ''}</span>`).join('')}</div>
         <div class="riga">${c.persone.filter(p => p.in_casa).map(p => esc(p.nome)).join(', ') || 'nessuno'} in casa · ${c.luci_accese ? c.luci_accese + ' luci accese' : 'luci spente'}</div></section>`); }
     const av = q.avvisi || [];
-    h.push(`<section><h2>AVVISI</h2><ul>${av.length ? av.slice(0, 4).map(a => `<li>${esc(a.testo)}</li>`).join('') : '<li class="riga">tutto tranquillo</li>'}</ul></section>`);
+    R.avvisi = (`<section><h2>AVVISI</h2><ul>${av.length ? av.slice(0, 4).map(a => `<li>${esc(a.testo)}</li>`).join('') : '<li class="riga">tutto tranquillo</li>'}</ul></section>`);
+    d.riquadri.forEach(n => { if (R[n]) h.push(R[n]); });
     $('destra').innerHTML = $('destra').firstElementChild.outerHTML + h.join('');
+    if (q.casa && window.Casa3D && $('casa3dPosto')) {          // la casa 3D si crea una volta e si rimette al suo posto
+      if (!casa3d) { const c = document.createElement('canvas'); c.id = 'casa3d'; casa3d = Casa3D(c); }
+      $('casa3dPosto').replaceWith(casa3d.tela); casa3d.stanze = q.casa.stanze;
+    }
     tick();
   } catch (_) {}
 }
+let casa3d = null;
 riquadri(); setInterval(riquadri, 30000);
 $('cervello').addEventListener('click', e => cervello.tocca && cervello.tocca(e.clientX, e.clientY));
 fetch('/cervello').then(r => r.json()).then(d => { $('tCervello').textContent = 'CERVELLO · ' + (d.nodi || []).length + ' APPUNTI'; }).catch(() => {});

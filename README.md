@@ -100,10 +100,10 @@ Tutto facoltativo: senza toccare niente resta Jarvis com'è.
 **Nel file `.env`**
 | Riga | Cosa fa | Esempi |
 |---|---|---|
-| `NOME_ASSISTENTE=` | Come si chiama: risposte, titolo della pagina («F.R.I.D.A.Y.»), parola di risveglio | `Friday`, `Alfred`, `Venerdì` |
+| `NOME_ASSISTENTE=` | Come si chiama: risposte, titolo di pannello, telefono e HUD («F.R.I.D.A.Y.»), parola di risveglio | `Friday`, `Alfred`, `Venerdì` |
 | `VOCE=` | La voce (Kokoro, sul tuo computer) | `jarvis` (di base), `maschile`, `femminile`, `inglese`, oppure voci Kokoro come `im_nicola`, `if_sara`, `bm_george`, anche mescolate: `im_nicola:0.6,bm_george:0.4` |
 | `VELOCITA_VOCE=` | Più calma o più svelta | da `0.7` a `1.5` (di base `1.1`) |
-| `COLORE=` | Il colore di pagina, globo e telefono | `oro`, `rosso`, `verde`, `viola`, `arancione`, `rosa`, `bianco`, oppure `#ff00aa` |
+| `COLORE=` | Il colore di pannello, telefono e HUD della scrivania | `oro`, `rosso`, `verde`, `viola`, `arancione`, `rosa`, `bianco`, oppure `#ff00aa` |
 
 **Nella cartella `personalizza/`** (istruzioni ed esempi dentro i file)
 - `personalita.txt`: com'è il tuo assistente, in parole tue: «Dammi del tu e chiamami per nome», «Sei allegro e
@@ -123,7 +123,8 @@ parola che l'orecchio offline conosce (nomi e parole comuni). Con nomi molto rar
 ### Il pannello MARK II
 Al centro il **globo dorato** (si trascina col dito e, lanciato, continua a girare); a sinistra la rete del **cervello**
 (i tuoi appunti: tocca un neurone per leggerlo) e lo stato di Jarvis; a destra ora e riquadri (meteo, agenda, casa,
-avvisi: solo quelli che hai). La prima volta parte l'animazione **UPGRADE** (MARK I → MARK II), poi la rivedi con
+avvisi: solo quelli che hai, nell'ordine di `personalizza/telefono.txt`). Con Home Assistant c'è anche la **casa 3D**:
+una stanza per ogni area, colorata dalla temperatura (blu freddo, oro, arancione caldo), che gira e si trascina. La prima volta parte l'animazione **UPGRADE** (MARK I → MARK II), poi la rivedi con
 `/?upgrade=1`. Il pannello di prima c'è ancora: `http://localhost:8765/?classico=1`.
 
 <p align="center"><img src="immagini/mark2-pannello.jpg" alt="Il pannello MARK II: globo dorato, cervello, ora, meteo, agenda, casa e avvisi" width="900"></p>

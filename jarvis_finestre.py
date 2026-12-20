@@ -32,7 +32,8 @@ from jarvis_visibilita import Visibilita
 from jarvis_config import SERVER
 CARTELLA = Path(__file__).resolve().parent
 FILE_LAYOUT = CARTELLA / "layout_finestre.json"
-BLU = (90, 190, 255)
+import personalizzazione as _personale
+BLU = _personale.rgb_hud()               # MARK II.1: COLORE nel .env (di base il blu di sempre)
 VERDE = (90, 230, 150)
 ROSSO = (255, 80, 70)
 COLORI_NODI = {"nota": BLU, "info": (140, 160, 255)}

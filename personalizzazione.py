@@ -66,6 +66,14 @@ def colore():
     return COLORI.get(c, COLORI["blu"])
 
 
+def rgb_hud():
+    """Il colore dell'HUD del Mac (Qt): senza COLORE resta il suo blu di sempre (90, 190, 255)."""
+    if not ENV.get("COLORE", "").strip():
+        return (90, 190, 255)
+    h = colore().lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
 def miscela():
     """La voce Kokoro: [(voce, peso)]."""
     v = ENV.get("VOCE", "").strip().lower()

@@ -37,7 +37,8 @@ STATI = {
     "elabora": {"colore": (255, 70, 40),  "vel": 1.90, "batti": 0.10, "nome": "ELABORO"},
     "parla":   {"colore": (255, 150, 40), "vel": 0.80, "batti": 0.30, "nome": "PARLO"},
 }
-BLU = (90, 190, 255)
+import personalizzazione as _personale
+BLU = _personale.rgb_hud()               # MARK II.1: COLORE nel .env (di base il blu di sempre)
 
 
 def mescola(a, b, t):

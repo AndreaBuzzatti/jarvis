@@ -21,7 +21,8 @@ from PyQt6.QtWidgets import (QApplication, QHBoxLayout, QLabel, QPushButton,
 
 from jarvis_config import SERVER
 URL_NOTA = SERVER + "/nota"
-BLU = (90, 190, 255)
+import personalizzazione as _personale
+BLU = _personale.rgb_hud()               # MARK II.1: COLORE nel .env (di base il blu di sempre)
 
 
 class Ascoltatore(threading.Thread):

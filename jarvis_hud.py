@@ -32,7 +32,8 @@ SOGLIA_BATTERIA = 20               # sotto questa percentuale, a batteria: allar
 NOME = nome_utente() or titolo()   # come ti saluta Jarvis (NOME nel .env)
 VOCE_AVVIO = True                  # Jarvis dice a voce il saluto all'avvio: False per toglierla
 MINUTI_STANDBY = 10                # senza richieste per tanto tempo: il cervello è in standby
-BLU = (90, 190, 255)
+import personalizzazione as _personale
+BLU = _personale.rgb_hud()               # MARK II.1: COLORE nel .env (di base il blu di sempre)
 ROSSO = (255, 80, 70)
 VERDE = (90, 230, 150)
 GIORNI = ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"]
@@ -226,7 +227,7 @@ class Avvio(QWidget):
         f.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 8)
         p.setFont(f)
         p.setPen(QColor(r, g, b))
-        p.drawText(QPointF(30, 58), "J.A.R.V.I.S")
+        p.drawText(QPointF(30, 58), _personale.sigla().rstrip("."))
         p.setFont(QFont("Menlo", 12))
         if self.fine:
             p.drawText(QPointF(32, 86), "%s, %s." % (saluto_ora(), NOME))
@@ -348,7 +349,7 @@ class Hud(QWidget):
         self.batt_visibile = None
 
         # titolo e chiusura
-        titolo = etichetta("J.A.R.V.I.S", 16, True)
+        titolo = etichetta(_personale.sigla().rstrip("."), 16, True)
         chiudi = QPushButton("✕")
         chiudi.setFixedSize(26, 26)
         chiudi.clicked.connect(QApplication.quit)
