@@ -16,10 +16,29 @@ PROVE = {
 DOVE = {"groq": "https://console.groq.com/keys", "gemini": "https://aistudio.google.com/apikey"}
 
 
+INVISIBILI = dict.fromkeys(map(ord, "\u200b\u200c\u200d\u2060\ufeff\u00a0"))
+
+
+def pulisci(chiave):
+    """29/12 (issue #2): toglie spazi e caratteri invisibili che a volte si copiano insieme alla chiave."""
+    return "".join((chiave or "").translate(INVISIBILI).split())
+
+
+def nota(esito):
+    """29/12 (issue #2): cosa scrivere accanto a «Cervello»: prima diceva "chiave sbagliata" anche senza internet o
+    con la chiave mancante, e chi la rifaceva non risolveva mai."""
+    stati = set((esito or {}).values())
+    if not stati or "ok" in stati:
+        return ""
+    if "non raggiungibile" in stati:
+        return "non raggiungibile (internet?)"
+    return "chiave sbagliata" if "sbagliata" in stati else "manca la chiave"
+
+
 def controlla(env, attesa=8):
     esito = {}
     for nome, (variabile, url, intestazioni) in PROVE.items():
-        chiave = (env.get(variabile) or "").strip()
+        chiave = pulisci(env.get(variabile))
         if not chiave:
             esito[nome] = "assente"
             continue

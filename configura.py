@@ -52,12 +52,17 @@ def leggi():
 
 
 def scrivi(chiave, valore):
-    """Mette chiave=valore nel .env: sostituisce la riga se c'è (tenendo il commento), se no la aggiunge."""
-    righe, fatto = ENV.read_text(encoding="utf-8-sig").splitlines(), False
-    for i, riga in enumerate(righe):
-        if riga.strip().startswith(chiave + "=") and not fatto:
+    """Mette chiave=valore nel .env: sostituisce la riga se c'è (tenendo il commento), se no la aggiunge.
+    29/12 (issue #2): le righe doppie si tolgono. Jarvis legge l'ultima: restava quella vecchia e la chiave nuova,
+    provata e salvata nella prima, non veniva mai usata."""
+    vecchie, righe, fatto = ENV.read_text(encoding="utf-8-sig").splitlines(), [], False
+    for riga in vecchie:
+        if not riga.strip().startswith("#") and riga.split("=", 1)[0].strip() == chiave and "=" in riga:
+            if fatto:
+                continue
             commento = ("   #" + riga.split(" #", 1)[1]) if " #" in riga else ""
-            righe[i], fatto = f"{chiave}={valore}{commento}", True
+            riga, fatto = f"{chiave}={valore}{commento}", True
+        righe.append(riga)
     if not fatto:
         righe.append(f"{chiave}={valore}")
     ENV.write_text("\n".join(righe) + "\n", encoding="utf-8")
@@ -70,6 +75,7 @@ def chiave_funziona(valori):
 
 
 def guida():
+    import chiavi
     print(sistema_file() or "File .env trovato.")
     valori = leggi()
     va, esito = chiave_funziona(valori)
@@ -83,7 +89,7 @@ def guida():
     print("  2. premi \"Create API Key\", copia la chiave (comincia con gsk_)")
     print("  3. incollala qui sotto e premi Invio  (con il tasto destro del mouse, o Ctrl+V / Cmd+V)\n")
     for tentativo in range(3):
-        chiave = "".join(input("Chiave Groq: ").split())
+        chiave = chiavi.pulisci(input("Chiave Groq: "))
         if not chiave:
             print("Nessuna chiave inserita: puoi metterla dopo nel file .env (riga GROQ_API_KEY=).")
             return False

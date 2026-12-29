@@ -49,7 +49,13 @@ def _leggi_env():
         if "=" in riga and not riga.startswith("#"):
             chiave, valore = riga.split("=", 1)
             valore = valore.split(" #", 1)[0].split("\t#", 1)[0]      # commenti in fondo alla riga
-            valori[chiave.strip()] = valore.strip().strip('"').strip("'")
+            valore = valore.strip().strip('"').strip("'")
+            if chiave.strip() in ("GROQ_API_KEY", "GEMINI_API_KEY"):   # 29/12 (issue #2): caratteri invisibili copiati
+                import chiavi
+                valore = chiavi.pulisci(valore)
+                if not valore and valori.get(chiave.strip()):
+                    continue                                          # riga doppia vuota: tengo la chiave già letta
+            valori[chiave.strip()] = valore
     return valori
 
 

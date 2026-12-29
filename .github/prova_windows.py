@@ -120,6 +120,27 @@ def chiave_finta():
     assert esito["groq"] in ("sbagliata", "non raggiungibile"), esito
     return f"{esito} -> {chiavi.frase_errore(esito)[:60]}"
 prova("controllo delle chiavi (chiave finta = sbagliata)", chiave_finta)
+
+
+def chiave_doppia():   # 29/12, issue #2: riga doppia nel .env, caratteri invisibili, nota giusta nel pannello
+    import shutil, tempfile
+    import chiavi
+    cartella = Path(tempfile.mkdtemp())
+    for f in ("configura.py", "chiavi.py", ".env.example"):
+        shutil.copy(CARTELLA / f, cartella / f)
+    codice = ("import configura as c, pathlib as p\n"
+              "p.Path('.env').write_text('GROQ_API_KEY=vecchia1\\nNOME=x\\nGROQ_API_KEY = vecchia2\\n')\n"
+              "c.scrivi('GROQ_API_KEY', 'nuova'); print(c.leggi(), p.Path('.env').read_text().count('GROQ'))\n")
+    uscita = subprocess.run([sys.executable, "-c", codice], cwd=cartella, capture_output=True, text=True, encoding="utf-8",
+                            env=AMBIENTE, timeout=60).stdout
+    shutil.rmtree(cartella, ignore_errors=True)
+    assert "'GROQ_API_KEY': 'nuova'" in uscita and uscita.strip().endswith("1"), uscita
+    assert chiavi.pulisci("\u200bgsk_a\u00a0\ufeff") == "gsk_a"
+    assert chiavi.nota({"groq": "non raggiungibile", "gemini": "assente"}).startswith("non raggiungibile")
+    assert chiavi.nota({"groq": "assente", "gemini": "assente"}) == "manca la chiave"
+    assert chiavi.nota({"groq": "ok", "gemini": "sbagliata"}) == ""
+    return "una riga sola, chiave nuova letta"
+prova("chiave rifatta e nota del cervello (issue #2)", chiave_doppia)
 prova("file di avvio presenti", lambda: [f for f in ("AVVIA_JARVIS.bat", "PROVA_AUDIO.bat", "installa.bat")
                                          if (CARTELLA / f).exists() or (_ for _ in ()).throw(AssertionError(f))])
 

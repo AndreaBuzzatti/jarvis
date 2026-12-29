@@ -358,6 +358,8 @@ def chiedi(messaggio):
         storia.pop()
         _controlla_chiavi()                                    # 11/12: dico se il problema è la chiave
         return chiavi.frase_errore(CHIAVI)
+    if CHIAVI and "ok" not in CHIAVI.values():                 # 29/12: all'accensione mancava internet, ora risponde
+        threading.Thread(target=_controlla_chiavi, daemon=True).start()
     storia.append({"ruolo": "model", "testo": testo, "riservato": riservato})
     storia = storia[-20:]
     return testo
@@ -599,7 +601,7 @@ def stato():
     return {
         "servizi": [
             {"nome": "Cervello", "ok": any(v == "ok" for v in CHIAVI.values()) if CHIAVI else bool(env.get("GROQ_API_KEY") or env.get("GEMINI_API_KEY")),
-             "nota": "chiave sbagliata" if CHIAVI and not any(v == "ok" for v in CHIAVI.values()) else ""},
+             "nota": chiavi.nota(CHIAVI)},
             {"nome": "Telegram", "ok": bool(env.get("TELEGRAM_BOT_TOKEN"))},
             {"nome": "Posta", "ok": bool(env.get("GMAIL_PASSWORD_APP")), "nota": "" if env.get("GMAIL_PASSWORD_APP") else "non configurata"},
         ],
