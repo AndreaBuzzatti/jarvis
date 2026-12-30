@@ -9,6 +9,7 @@ import json
 import re
 import threading
 import time
+import unicodedata
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
@@ -80,6 +81,13 @@ def _quando(f, adesso):
     return None, f
 
 
+def _come_detto(pulita, originale):
+    """«chiamare l idraulico» → «chiamare l'idraulico»: riprende apostrofi, accenti e maiuscole dalla frase vera."""
+    piatta = "".join(unicodedata.normalize("NFKD", c)[0] for c in originale).lower()
+    m = re.search(r"\b" + r"[^a-z0-9]+".join(map(re.escape, pulita.split())) + r"\b", piatta)
+    return originale[m.start():m.end()] if m else pulita
+
+
 def promemoria(messaggio, adesso=None):
     adesso = adesso or time.time()
     f = personale._senza_nome(messaggio)
@@ -98,7 +106,8 @@ def promemoria(messaggio, adesso=None):
     if quando is None:
         return None
     cosa = re.sub(r"\b(ricordami|ricordamelo|avvisami|avvertimi)\b", " ", resto)
-    cosa = re.sub(r"^\s*(di|che|del|della|dell|per)\b", " ", " ".join(cosa.split())).strip() or "il promemoria che mi ha chiesto"
+    cosa = re.sub(r"^\s*(di|che|del|della|dell|per)\b", " ", " ".join(cosa.split())).strip()
+    cosa = _come_detto(cosa, messaggio) if cosa else "il promemoria che mi ha chiesto"
     with _lucchetto:
         _scrivi(FILE_PROMEMORIA, _leggi(FILE_PROMEMORIA, []) + [{"t": quando, "cosa": cosa[:160]}])
     return f"Va bene, {titolo()}. {_a_voce(quando, adesso).capitalize()} glielo ricordo."

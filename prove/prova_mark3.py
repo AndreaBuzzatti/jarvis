@@ -92,6 +92,7 @@ ok("Domani alle 08:15" in dove("ricordami domani alle 8 e 15 di portare i docume
 ok(dove("ricordami chi era Garibaldi") == "", "non ruba")
 cose = [p["cosa"] for p in json.loads(mark3.FILE_PROMEMORIA.read_text(encoding="utf-8"))]
 ok(cose[0] == "scolare la pasta" and cose[2] == "stendere" and "portare i documenti" in cose, "cosa ricordare: " + repr(cose))
+ok(mark3._come_detto("chiamare l idraulico perche perde", "Jarvis ricordami domani di chiamare l'idraulico perché perde!") == "chiamare l'idraulico perché perde", "apostrofi e accenti")
 ok(len(mark3.scaduti(time.mktime((2026, 12, 30, 10, 21, 0, 0, 0, -1)))) == 1 and len(mark3._leggi(mark3.FILE_PROMEMORIA, [])) == 4, "scaduti una volta sola")
 
 # ---- modalità e pianta
