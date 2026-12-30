@@ -41,8 +41,9 @@ def _scrivi(file, dati):
 # ---------------------------------------------------------------------------------------- promemoria ---
 NUMERI = {"un": 1, "uno": 1, "una": 1, "due": 2, "tre": 3, "quattro": 4, "cinque": 5, "sei": 6, "sette": 7, "otto": 8, "nove": 9, "dieci": 10,
           "quindici": 15, "venti": 20, "trenta": 30, "quaranta": 40, "quarantacinque": 45, "cinquanta": 50}
-UNITA = {"second": 1, "minut": 60, "or": 3600}
-TRA = re.compile(r"\btra (mezz ?ora|un quarto d ora|(\w+) (second|minut|or)[oiae])\b(?: e (mezza|mezzo))?")
+UNITA = {"second": 1, "minut": 60, "or": 3600, "giorn": 86400}
+SETTIMANA = ["lunedi", "martedi", "mercoledi", "giovedi", "venerdi", "sabato", "domenica"]
+TRA = re.compile(r"\btra (mezz ?ora|un quarto d ora|(\w+) (second|minut|or|giorn)[oiae])\b(?: e (mezza|mezzo))?")
 ALLE = re.compile(r"\b(?:alle|all|per le) (?:ore )?(\d{1,2})(?:[ :.](\d{2})| e (mezza|un quarto|(?:\d{1,2}|\w+)))?\b(?: (di )?(domani|stasera|sera|pomeriggio|mattina))?")
 
 
@@ -69,15 +70,23 @@ def _quando(f, adesso):
             minuti = {"mezza": 30, "un quarto": 15}.get(m.group(3)) or (int(m.group(3)) if m.group(3).isdigit() else NUMERI.get(m.group(3), 0))
         if ora > 23 or minuti > 59:
             return None, f
-        if m.group(5) in ("stasera", "sera", "pomeriggio") and ora < 12:
+        if (m.group(5) in ("stasera", "sera", "pomeriggio") or re.search(r"\b(stasera|stanotte|di sera|di pomeriggio|domani sera)\b", f)) and ora < 12:
             ora += 12
         t = list(time.localtime(adesso))
         t[3:6], t[8] = [ora, minuti, 0], -1
         quando = time.mktime(tuple(t))
-        if re.search(r"\bdomani\b", f) or quando <= adesso:
-            t[2] += 1
+        giorno = next((i for i, g in enumerate(SETTIMANA) if re.search(rf"\b{g}\b", f)), None)
+        avanti = 0
+        if re.search(r"\bdopodomani\b", f):
+            avanti = 2
+        elif giorno is not None:
+            avanti = (giorno - t[6]) % 7 or (7 if quando <= adesso else 0)
+        elif re.search(r"\bdomani\b", f) or quando <= adesso:
+            avanti = 1
+        if avanti:
+            t[2] += avanti
             quando = time.mktime(tuple(t))
-        return quando, re.sub(r"\bdomani\b", " ", f[:m.start()] + " " + f[m.end():])
+        return quando, re.sub(r"\b(dopodomani|domani|stasera|stanotte|prossim[oa]|" + "|".join(SETTIMANA) + r")\b", " ", f[:m.start()] + " " + f[m.end():])
     return None, f
 
 
@@ -104,6 +113,8 @@ def promemoria(messaggio, adesso=None):
         return None
     quando, resto = _quando(f, adesso)
     if quando is None:
+        if re.match(r"(ricordami (di|che|alle|tra|domani)|avvisami (alle|tra|quando))\b", f):       # se no il cervello direbbe «certo» senza farlo
+            return f"Quando, {titolo()}? Per esempio: tra venti minuti, oppure domani alle 9."
         return None
     cosa = re.sub(r"\b(ricordami|ricordamelo|avvisami|avvertimi)\b", " ", resto)
     cosa = re.sub(r"^\s*(di|che|del|della|dell|per)\b", " ", " ".join(cosa.split())).strip()
@@ -114,8 +125,12 @@ def promemoria(messaggio, adesso=None):
 
 
 def _a_voce(t, adesso):
-    ora = time.strftime("alle %H:%M", time.localtime(t))
-    return ora if time.localtime(t)[:3] == time.localtime(adesso)[:3] else "domani " + ora if t - adesso < 2 * 86400 else time.strftime("il %d/%m ", time.localtime(t)) + ora
+    ora, giorno = time.strftime("alle %H:%M", time.localtime(t)), time.localtime(t)[:3]
+    if giorno == time.localtime(adesso)[:3]:
+        return ora
+    if giorno == time.localtime(adesso + 86400)[:3]:
+        return "domani " + ora
+    return time.strftime("il %d/%m ", time.localtime(t)) + ora
 
 
 def scaduti(adesso=None):

@@ -175,9 +175,11 @@ def imposta(piano):
     return "Fatto: " + ", ".join(f"{n} a {bello(g)} gradi" for n, (_, g) in scelti.items()) + "."
 
 
-def _quale(frase):
-    trovate = [n for n in stanze() if re.search(r"\b" + re.escape(personale._norm(n)) + r"\b", frase)]
-    return max(trovate, key=len, default=None)      # «camera da letto» vince su «camera»
+def _quali(frase):
+    """Le stanze nominate, nell'ordine in cui sono dette. «Camera da letto» vince su «camera»."""
+    posti = [(x.start(), x.end(), n) for n in stanze() for x in re.finditer(r"\b" + re.escape(personale._norm(n)) + r"\b", frase)]
+    fuori = [(a, n) for a, b, n in posti if not any(c <= a and b <= d and (c, d) != (a, b) for c, d, _ in posti)]
+    return list(dict.fromkeys(n for _, n in sorted(fuori)))
 
 
 def _proponi(nome, gradi):
@@ -212,8 +214,14 @@ def gestisci(messaggio, puo_comandare=True):
     fc = re.search(r"\b(?:ho|fa|sento) (?:un po di |troppo |molto |tanto )?(freddo|caldo)\b", f)
     if fc and not comando:
         comando = ("sento", 1 if fc.group(1) == "freddo" else -1)
+    r = re.match(r"(?:per favore |puoi )*(alz|abbass)\w*\b.*\bdi (un|mezzo|due|1|2) grad", f)
+    if r and not comando:
+        comando = ("sento", {"mezzo": .5, "due": 2, "2": 2}.get(r.group(2), 1) * (1 if r.group(1) == "alz" else -1))
+    if comando and re.search(r"\bfuori\b", f):
+        comando = None
     if comando:
-        nome = _quale(f)
+        nomi = _quali(re.split(r" e (?=(?:mett|port|impost|alz|abbass|accend|spegn|dimm|ricord)\w* )", f)[0])     # un comando alla volta
+        nome = nomi[0] if nomi else None
         tutte = bool(re.search(r"\b(tutte|tutta la casa|casa)\b", f))
         if not nome and not (comando[0] == "luci"):
             return None                             # niente stanza: ci pensa il cervello
@@ -224,17 +232,24 @@ def gestisci(messaggio, puo_comandare=True):
         if comando[0] == "luci":
             if not nome and not tutte:
                 return "In quale stanza? Oppure mi dica: tutte le luci."
-            return luci(comando[1], [nome] if nome else list(stanze()))
+            return luci(comando[1], nomi or list(stanze()))
+        if len(nomi) > 1:
+            return f"Una stanza alla volta, {titolo()}: quale?"
         if comando[0] == "gradi":
             return _proponi(nome, comando[1])
         ob = stanze()[nome]["obiettivo"]
         return f"In {nome} non vedo un termostato acceso." if ob is None else _proponi(nome, ob + comando[1])
     if re.search(r"\b(temperatur[ae]|quanti gradi|che gradi)\b", f) and not re.search(r"\b(fuori|domani|oggi|meteo)\b", f):
-        nome = _quale(f)
-        if nome or re.search(r"\b(casa|stanze|dentro)\b", f):
-            lette = [(n, s["attuale"]) for n, s in stanze().items() if s["attuale"] is not None and nome in (None, n)]
+        nomi = _quali(f)
+        if nomi or re.search(r"\b(casa|stanze|dentro)\b", f):
+            lette = [(n, s["attuale"]) for n, s in stanze().items() if s["attuale"] is not None and (not nomi or n in nomi)]
             return ", ".join(f"{n} {bello(t)} gradi" for n, t in lette) + "." if lette else "Non vedo termometri."
-    if re.search(r"\b(consum\w+|quanta (corrente|energia))\b", f) and re.search(r"\b(casa|sto|stiamo|adesso|ora|oggi|quanto|quanta)\b", f):
+    if re.search(r"\b(consum\w+|quanta (corrente|energia))\b", f):
+        presa = next((p for s in stanze().values() for p in s["prese"] if any(re.search(r"\b" + w + r"\b", f) for w in personale._norm(p["nome"]).split() if len(w) > 4)), None)
+        if presa:
+            return f"{presa['nome']}: {presa['watt']} watt in questo momento."
+        if not re.search(r"\b(casa|sto|stiamo|adesso|ora|oggi)\b", f):
+            return None                             # «quanto consuma una lampadina?» è una domanda da cervello
         e = energia()
         if not e:
             return "Non vedo prese che misurano i consumi."
