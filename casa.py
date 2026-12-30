@@ -42,6 +42,8 @@ def _da_env(chiave, base):
 
 
 MINIMO, MASSIMO, COSTO = _da_env("GRADI_MINIMI", 15), _da_env("GRADI_MASSIMI", 25), _da_env("COSTO_KWH", 0)
+if MASSIMO <= MINIMO:
+    MINIMO, MASSIMO = 15.0, 25.0
 
 
 def collegata():

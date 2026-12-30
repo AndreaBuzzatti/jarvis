@@ -6,9 +6,8 @@ Avvio:  python server.py   (poi apri http://localhost:8765 nel browser, anche da
 Il cervello usa servizi gratuiti: Groq (veloce) e Gemini (riserva). La voce è Kokoro, gratuita e sul tuo computer;
 se manca, usa la voce di Gemini. Niente di quello che scrivi finisce su servizi diversi da quelli che configuri.
 """
-import base64, hashlib, io, json, re, sys, threading, time, urllib.error, urllib.parse, urllib.request, wave
+import base64, hashlib, io, json, re, threading, time, urllib.error, urllib.parse, urllib.request, wave
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 
 import accesso
 import casa
@@ -623,6 +622,39 @@ def configurazione_pagina():
             "assistente": personale.nome(), "sigla": personale.sigla(), "colore": personale.colore()}
 
 
+_voce = {"proc": None, "n": 0}
+
+
+def zitto():
+    _voce["n"] += 1
+    if _voce["proc"] and _voce["proc"].poll() is None:
+        _voce["proc"].kill()
+        imposta_interazione("riposo")
+
+
+def di_a_voce(testo):
+    """Lo dice dagli altoparlanti di questo computer, a pezzi (il primo breve, così parte subito). «zitto» lo ferma."""
+    zitto()
+    n = _voce["n"]
+    try:
+        for i, pezzo in enumerate(dividi(testo[:3000])):
+            wav = sintesi(pezzo)
+            if _voce["n"] != n:                     # nel frattempo è arrivato «zitto» o un'altra frase
+                return
+            file = CACHE_VOCE / f"dico_{i}.wav"
+            file.write_bytes(wav)
+            with wave.open(io.BytesIO(wav)) as w:
+                imposta_interazione("parla", w.getnframes() / w.getframerate() + 1)
+            _voce["proc"] = piattaforma.suona(str(file))
+            if _voce["proc"]:
+                _voce["proc"].wait()
+    except Exception as e:
+        print("Non riesco a dirlo a voce:", type(e).__name__, flush=True)
+    finally:
+        if _voce["n"] == n:
+            imposta_interazione("riposo")
+
+
 def annuncia(testo):
     """Una cosa detta da Jarvis di sua iniziativa (un promemoria): a voce su questo computer e su Telegram."""
     print("Annuncio:", testo, flush=True)
@@ -634,19 +666,7 @@ def annuncia(testo):
         if leggi_interazione() == "riposo":
             break
         time.sleep(.5)
-    try:
-        wav = sintesi(testo)
-        file = CACHE_VOCE / "annuncio.wav"
-        file.write_bytes(wav)
-        with wave.open(io.BytesIO(wav)) as w:
-            imposta_interazione("parla", w.getnframes() / w.getframerate() + 1)
-        proc = piattaforma.suona(str(file))
-        if proc:
-            proc.wait()
-    except Exception as e:
-        print("Annuncio non detto a voce:", type(e).__name__, flush=True)
-    finally:
-        imposta_interazione("riposo")
+    di_a_voce(testo)
 
 
 class H(BaseHTTPRequestHandler):
@@ -764,10 +784,15 @@ class H(BaseHTTPRequestHandler):
         if self.path == "/comando":
             azione = dati.get("azione")
             if azione in ("ascolta", "attesa"):
+                zitto()
                 COMANDO["id"] += 1
                 COMANDO["azione"] = azione
             elif azione == "ragiona":
                 imposta_ragionamento(True)
+            elif azione == "leggi" and puo_comandare:  # MARK III: la grafica fa leggere una risposta o una finestra
+                threading.Thread(target=di_a_voce, args=(str(dati.get("testo") or ""),), daemon=True).start()
+            elif azione == "zitto":
+                zitto()
             elif azione == "modalita":                 # MARK III: i tasti della finestra MODALITÀ
                 scelta = dati.get("valore")
                 imposta_ragionamento(scelta == "ragionamento")

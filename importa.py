@@ -1,4 +1,4 @@
-"""MARK II: passa da Jarvis di prima a questo, senza rifare niente (20/12).
+"""Passa da Jarvis di prima a questo, senza rifare niente (20/12).
 
 Lo lanciano da soli installa.bat e installa.sh, PRIMA di scaricare voce e orecchio: se sul computer c'è già un Jarvis
 (per esempio il Base scaricato a novembre), lo trova, chiede «lo copio?» e porta qui:
@@ -18,7 +18,7 @@ from pathlib import Path
 QUI = Path(__file__).resolve().parent
 SEGNO = "jarvis_nucleo.py"                       # c'è in ogni Jarvis Base e MARK II
 FILE = [".env", "voci.json", "posta_viste.json", "posta_importanti.json", "sveglia_voce.txt", "server_jarvis.txt",
-        "layout_finestre.json"]
+        "layout_finestre.json", "energia.json", "promemoria.json", "modalita.txt", "mark.txt"]
 CARTELLE = ["cervello", "modelli", "personalizza"]
 SALTA = {".git", ".venv", "node_modules", "Library", "AppData", "__pycache__", "Applications", "Pictures", "Music",
          "Movies", "Immagini", "Musica", "Video"}

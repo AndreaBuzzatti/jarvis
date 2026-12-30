@@ -1,0 +1,2 @@
+# La grafica di MARK III (facoltativa: senza, Jarvis usa la pagina nel browser)
+PySide6-Essentials>=6.7,<7

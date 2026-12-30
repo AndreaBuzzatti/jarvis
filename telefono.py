@@ -6,7 +6,7 @@ La pagina /telefono mostra dei riquadri, e ognuno compare solo se c'è quello ch
   agenda    se nel .env c'è CALENDARIO_ICAL (l'indirizzo segreto iCal di Google Calendar, o di un altro calendario)
   casa      se nel .env ci sono HA_URL e HA_TOKEN (Home Assistant): stanze con temperatura/umidità/CO2,
             chi c'è in casa, luci accese, finestre aperte. Tutto letto dalle AREE di Home Assistant: niente nomi
-            scritti qui dentro. SOLO LETTURA: da qui Jarvis non comanda nessun dispositivo.
+            scritti qui dentro. Sola lettura: a comandare, se lo permetti, è casa.py.
   appunti   se ci sono appunti ("Jarvis, appunta che...")
   servizi   sempre: cosa è acceso e cosa no
 Ordine e scelta dei riquadri: personalizza/telefono.txt (es. "meteo, agenda, avvisi, casa"). Senza il file, ordine

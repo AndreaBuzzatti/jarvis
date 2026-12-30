@@ -1,0 +1,11 @@
+# La pianta di casa tua per la grafica di MARK III (facoltativa: senza, Jarvis la inventa dalle stanze che trova).
+#
+# Come si fa: copia questo file, chiamalo  pianta.txt  e scrivi una riga per stanza, con le misure in centimetri:
+#   Nome: distanza da sinistra, distanza dall'alto, larghezza, profondità
+# Guarda la casa dall'alto, come su un foglio. Il nome dev'essere uguale a quello dell'area in Home Assistant.
+
+Soggiorno: 0, 0, 500, 450
+Cucina: 500, 0, 300, 450
+Camera: 0, 450, 400, 380
+Bagno: 400, 450, 180, 380
+Studio: 580, 450, 220, 380

@@ -10,7 +10,7 @@ rem 11/12: chiamato da AVVIA_JARVIS.bat: niente pause, ci pensa lui
 if /i "%~1"=="--da-avvia" set "PAUSA=rem"
 echo.
 echo  ==================================================
-echo      J.A.R.V.I.S. 1.0 Base  -  installazione
+echo      J.A.R.V.I.S. MARK III  -  installazione
 echo  ==================================================
 echo.
 
@@ -44,6 +44,9 @@ echo [2/5] Installo i pacchetti di Jarvis: qualche minuto...
 "%VPY%" -m pip install --upgrade pip --disable-pip-version-check -q
 "%VPY%" -m pip install -r requirements.txt -r requirements-hud.txt --disable-pip-version-check
 if errorlevel 1 goto errore_pip
+rem ---- MARK III: la grafica a tutto schermo, facoltativa
+"%VPY%" -m pip install -r requirements-mark3.txt --disable-pip-version-check -q
+if errorlevel 1 echo       Grafica di MARK III non installata: Jarvis usera' la pagina nel browser.
 
 rem ---- MARK II: c'era gia' un Jarvis? Porto qui .env, appunti, voce e modelli (niente da riscaricare)
 "%VPY%" importa.py

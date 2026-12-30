@@ -1,14 +1,16 @@
 """Accende Jarvis (pensato per Windows, funziona anche su Mac e Linux): server, bot Telegram, controllo della posta
-e orecchio col microfono. Con --hud accende invece l'HUD (pannello, globo, finestre, note), con Jarvis già acceso.
+e orecchio col microfono, più la grafica di MARK III a tutto schermo. Con --hud accende invece l'HUD (pannello, globo, finestre, note), con Jarvis già acceso.
 
 Uso:  avvia.bat            (Windows: doppio clic)        oppure   python avvia.py
       avvia_hud.bat        (Windows: doppio clic)        oppure   python avvia.py --hud
+      avvia.py --senza-grafica   (solo la pagina nel browser; per sempre: GRAFICA=no nel .env)
 Per spegnere tutto: chiudi la finestra nera, oppure Ctrl+C.
 
 Le parti senza impostazioni nel .env (Telegram, posta) si spengono da sole con un messaggio nel loro registro.
 Se una parte si ferma dopo aver funzionato (per esempio il microfono staccato), viene riaccesa da sola.
 """
 import os
+import signal
 import subprocess
 import sys
 import time
@@ -22,6 +24,7 @@ sys.stdout.reconfigure(line_buffering=True)   # i messaggi compaiono subito nell
 AMBIENTE = dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8")   # su Windows le lettere accentate restano giuste
 HUD = "--hud" in sys.argv
 SENZA_BROWSER = "--senza-browser" in sys.argv
+SENZA_GRAFICA = "--senza-grafica" in sys.argv
 RIACCENDI_SE_DURATO = 30          # secondi: se una parte si ferma prima, è spenta apposta (manca un'impostazione)
 
 if not HUD:                       # 11/12: .env mancante, .env.txt o senza chiave: lo sistemo qui (chiede la chiave)
@@ -44,6 +47,22 @@ except SystemExit as e:           # .env mancante o senza chiavi: lo spiego e mi
 
 FACOLTATIVE = {"Telegram": ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"), "Posta": ("GMAIL_INDIRIZZO", "GMAIL_PASSWORD_APP")}
 
+
+
+def c_e_la_grafica():
+    """La grafica di MARK III si può aprire: installata, non spenta nel .env, e c'è uno schermo."""
+    if SENZA_GRAFICA or SENZA_BROWSER or env.get("GRAFICA", "").strip().lower() in ("no", "0", "off"):
+        return False
+    if sys.platform.startswith("linux") and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+        return False
+    import importlib.util
+    if importlib.util.find_spec("PySide6") is None:
+        print("Grafica di MARK III non installata: apro la pagina nel browser. Per averla: pip install -r requirements-mark3.txt (vedi README).")
+        return False
+    return True
+
+
+GRAFICA = False
 if HUD:
     PARTI = [("HUD", "jarvis_hud.py", "hud.log"), ("Globo", "jarvis_nucleo.py", "hud.log"),
              ("Note", "jarvis_note.py", "hud.log"), ("Finestre", "jarvis_finestre.py", "hud.log")]
@@ -58,6 +77,9 @@ else:
         PARTI.append(("Orecchio", "ascolta_sveglia.py", "ascolto.log"))
     else:
         print("Modello Vosk non trovato: niente \"Svegliati Jarvis\" (esegui scarica_modelli.py per averlo).")
+    GRAFICA = c_e_la_grafica()
+    if GRAFICA:
+        PARTI.append(("Grafica", os.path.join("interfaccia", "jarvis_mark3.py"), "grafica.log"))
 
 
 def server_acceso():
@@ -86,6 +108,11 @@ def main():
     if not HUD and server_acceso():
         print(f"Jarvis è già acceso su http://localhost:{PORTA} (c'è un'altra finestra aperta?).")
         sys.exit(1)
+    def basta(*_):
+        raise KeyboardInterrupt
+    for nome in ("SIGTERM", "SIGHUP"):          # fermato dal sistema: spengo anche le altre parti
+        if hasattr(signal, nome):
+            signal.signal(getattr(signal, nome), basta)
     processi = {}
     letto = {r: ((CARTELLA / r).stat().st_size if (CARTELLA / r).exists() else 0) for _, _, r in PARTI}   # solo righe nuove
     for nome, script, registro in PARTI:
@@ -101,7 +128,9 @@ def main():
         indirizzo = f"http://localhost:{PORTA}"
         if server_acceso():
             print(f"Jarvis acceso: {indirizzo}")
-            if not SENZA_BROWSER:
+            if GRAFICA:
+                print("Si apre la grafica di MARK III (F11 = schermo intero). Sul telefono e nel browser resta la pagina qui sopra.")
+            elif not SENZA_BROWSER:
                 webbrowser.open(indirizzo)
         else:
             print("Il server di Jarvis non è partito: guarda gli ultimi messaggi in server.log.")
@@ -128,7 +157,10 @@ def main():
                 proc, partito = processi[nome]
                 if nome in spenti or proc.poll() is None:
                     continue
-                if time.time() - partito < RIACCENDI_SE_DURATO:
+                if nome == "Grafica" and proc.poll() == 0:      # l'hai chiusa tu: Jarvis resta acceso
+                    spenti.add(nome)
+                    print("Grafica chiusa: Jarvis resta acceso. Per spegnerlo chiudi questa finestra; per riaprirla spegni e riaccendi.")
+                elif time.time() - partito < RIACCENDI_SE_DURATO:
                     spenti.add(nome)
                     print(f"{nome}: spento (guarda {registro} per il motivo).")
                 else:

@@ -1,30 +1,23 @@
-# J.A.R.V.I.S. MARK II
+# J.A.R.V.I.S. MARK III
 
-> 🆕 **MARK II – 20 dicembre 2026: Jarvis sul telefono, per tutti, e tutto personalizzabile.**
-> - ✨ **Pannello nuovo**: globo dorato, cervello, riquadri e animazione **UPGRADE** la prima volta che lo apri.
-> - 🎨 **Il TUO assistente**: scegli **nome** (es. «Friday»), **voce**, **colore** e **personalità**, e aggiungi i tuoi
->   **comandi senza programmare** ([come](#personalizza-il-tuo-assistente-mark-ii1)).
-> - **Una pagina nuova per lo smartphone** (`/telefono`): in alto il globo di Jarvis (tocchi e scrivi, o detti con il
->   microfono della tastiera), sotto dei riquadri che **compaiono solo se hai quello che serve**:
->   **avvisi**, **meteo** (con `LAT` e `LON`), **agenda** di oggi e domani (con l'indirizzo iCal del tuo calendario),
->   **casa** (se hai Home Assistant: stanze con gradi, umidità e CO₂, chi c'è, luci accese, finestre aperte),
->   **appunti** e **servizi**. Senza sensori in casa va benissimo lo stesso: vedi solo i riquadri che ti servono.
-> - Dal telefono la pagina si apre **da sola**: basta l'indirizzo di sempre. Il tasto «pannello» riporta a quella completa.
-> - **Scegli tu** quali riquadri vedere e in che ordine: file `personalizza/telefono.txt`.
-> - **Home Assistant in sola lettura**: Jarvis legge le tue *aree* (niente da configurare stanza per stanza) e non
->   comanda nessun dispositivo.
-> - **Voce di riserva corretta**: chi non aveva la voce Kokoro sentiva Jarvis leggere ad alta voce delle istruzioni in
->   inglese («audio profile… language Italian…»). Sparite.
+> 🆕 **MARK III: la grafica a tutto schermo.**
+> - 🌐 **Una finestra nuova, non più solo il browser**: globo, orbite, finestre di vetro che si aprono, si spostano e si
+>   lanciano via, colonne luminose, striscia che scorre. Con il mouse o con uno schermo touch.
+> - ⬆️ **UPGRADE**: la prima volta parte in stile MARK II; tocchi il tasto e si trasforma.
+> - 🏠 **Casa tua in 3D**: con Home Assistant le stanze compaiono da sole, oppure scrivi tu la pianta in un file di testo.
+> - 💡 **La casa si comanda** (solo se lo permetti): luci subito, gradi solo dopo il tuo «sì» e solo entro i limiti che scegli.
+> - ⚡ **Consumi**: watt adesso, kWh e costo di oggi, ora per ora.
+> - ⏰ **Promemoria**: «ricordami tra 20 minuti di scolare la pasta». Te lo dice a voce e su Telegram.
+> - 🎭 **Modalità**: ragionamento, video, grafica. E, se vuoi, i numeri del tuo canale **YouTube**.
+> - 🔒 **Correzione di sicurezza importante**: nelle versioni prima, un sito aperto nello stesso computer poteva mandare
+>   ordini a Jarvis di nascosto. Ora vengono respinti. **Se usi MARK I o MARK II, aggiorna.**
 >
-> **Hai già Jarvis?** Scarica la versione nuova (**Code → Download ZIP**), estraila in una cartella nuova e avviala
-> come sempre (`AVVIA_JARVIS.bat` su Windows, `Avvia Jarvis.command` sul Mac). Durante l'installazione **trova da solo
-> il Jarvis di prima** e ti chiede se copiare impostazioni (`.env`), appunti, voci e la voce già scaricata: niente da
-> rifare né da riscaricare. La cartella vecchia non viene toccata. Per usarlo dal telefono in casa, nel
-> `.env` metti `JARVIS_HOST=0.0.0.0` e apri dal telefono `http://indirizzo-del-computer:8765`
-> ([dettagli](#jarvis-sul-telefono-mark-ii)). La versione di prima resta scaricabile: è la release **MARK I**.
+> **Hai già Jarvis?** Scarica la versione nuova (**Code → Download ZIP**), estraila in una cartella nuova e avviala come
+> sempre. **Trova da sola il Jarvis di prima** e ti chiede se copiare impostazioni, appunti e voce. La cartella vecchia non
+> viene toccata. Le righe nuove del `.env` (casa, YouTube) sono in fondo a `.env.example`: copia quelle che ti servono.
 
 Un assistente personale **in italiano**, ispirato al maggiordomo digitale dei film: lo chiami con la voce
-("Svegliati Jarvis"), gli scrivi dal pannello con il globo dorato, lo usi dallo smartphone o da Telegram,
+("Svegliati Jarvis"), gli scrivi dalla grafica a tutto schermo, lo usi dallo smartphone o da Telegram,
 e ti tiene d'occhio la posta. Funziona con **servizi gratuiti** e la voce gira **sul tuo computer**.
 
 > 📌 **Prima di tutto: non è un'app per il telefono.**
@@ -34,7 +27,7 @@ e ti tiene d'occhio la posta. Funziona con **servizi gratuiti** e la voce gira *
 
 > ▶️ **Come si avvia: un solo file.**
 > - **Windows**: doppio clic su **`AVVIA_JARVIS.bat`**.
-> - **Mac**: doppio clic su **`Avvia Jarvis.command`** (la prima volta: tasto destro → **Apri**).
+> - **Mac**: doppio clic su **`Avvia Jarvis.command`** (la prima volta il Mac lo blocca: [come sbloccarlo](#-mac-e--linux)).
 > - **Linux**: nel Terminale `./installa.sh`, poi `./avvia.sh`.
 >
 > La prima volta installa tutto e ti chiede la chiave del cervello. Non aprire i file `.py`: si aprirebbero come testo
@@ -44,14 +37,13 @@ e ti tiene d'occhio la posta. Funziona con **servizi gratuiti** e la voce gira *
 > ([perché](#scaricalo-non-farlo-ricostruire-a-unai)). Il codice è **aperto e modificabile a piacere**: puoi aggiungere
 > funzioni con Claude Code o un'altra AI, una alla volta ([come](#è-tuo-modificalo-come-vuoi)).
 
-> 🧩 **MARK II**: le funzioni essenziali (voce, cervello, posta, Telegram, appunti), la pagina per il telefono e la
-> personalizzazione. La prima versione (**MARK I**, «Jarvis 1.0 Base») resta scaricabile tra le release.
+> 🧩 Le versioni di prima (**MARK I** e **MARK II**) restano scaricabili tra le release.
 
 > 🇬🇧 *Italian-language personal assistant (voice wake word, web HUD, Telegram, Gmail digest) built on free services:
 > Groq/Gemini for the brain, local Kokoro TTS and Vosk wake word. Runs on macOS, Windows and Linux. See "Come avviarlo"
 > below: commands are the same in any language. Provided as is, without warranty or support.*
 
-<p align="center"><img src="immagini/hud-mac.jpg" alt="L'HUD di J.A.R.V.I.S. sulla scrivania del Mac" width="900"></p>
+<p align="center"><img src="immagini/mark3-mark3.jpg" alt="La grafica di MARK III: globo, casa in 3D, finestre e colonne" width="900"></p>
 
 > 💙 **Ti piace Jarvis?** Lo sviluppo va avanti sul mio canale: supportami iscrivendoti e guarda i video per idee e
 > ispirazione per il tuo Jarvis → [YouTube](https://www.youtube.com/@andreabuzzatti) ·
@@ -64,6 +56,9 @@ e ti tiene d'occhio la posta. Funziona con **servizi gratuiti** e la voce gira *
 | | |
 |---|---|
 | 🎙️ **Voce** | Dì *"Svegliati Jarvis"* e parla. Ascolto della parola di risveglio offline (Vosk), voce naturale locale (Kokoro). Con *"Svegliati Jarvis, sono a casa"* ti dà il bentornato con il meteo. |
+| 🌐 **Grafica a tutto schermo** (MARK III) | Globo, casa in 3D, finestre di vetro, consumi, agenda, meteo. [Come si usa](#la-grafica-di-mark-iii). |
+| 🏠 **Casa** (MARK III) | *"Accendi la luce in cucina"*, *"ho freddo in camera"*, *"quanto stiamo consumando?"*, con Home Assistant. [Come si collega](#comandare-la-casa). |
+| ⏰ **Promemoria** (MARK III) | *"Ricordami alle 18 di stendere"*, *"tra un'ora e mezza"*, *"domani alle 8 e 15"*. |
 | 🖥️ **Pannello web** | Il pannello MARK II: globo dorato, rete dei tuoi appunti, stato di Jarvis, ora, meteo, agenda, avvisi e casa 3D (con Home Assistant). Si apre nel browser, anche come "app" su tablet. |
 | 📱 **Jarvis sul telefono** (MARK II) | Pagina per lo smartphone con il globo e i riquadri: avvisi, meteo, agenda, casa (Home Assistant), appunti e servizi, solo quelli che hai. [Come si usa](#jarvis-sul-telefono-mark-ii). |
 | 🎨 **Personalizzazione** (MARK II.1) | Nome, voce, colore e personalità del tuo assistente, i tuoi comandi senza programmare ed estensioni per chi programma. [Come si fa](#personalizza-il-tuo-assistente-mark-ii1). |
@@ -75,6 +70,39 @@ e ti tiene d'occhio la posta. Funziona con **servizi gratuiti** e la voce gira *
 
 ---
 
+
+## La grafica di MARK III
+
+Si apre da sola quando accendi Jarvis. I dati compaiono solo se ci sono: senza casa collegata vedi una casa d'esempio.
+
+| Cosa fai | Cosa succede |
+|---|---|
+| Scrivi e premi **Invio** | Parli con Jarvis dalla tastiera, senza cliccare da nessuna parte |
+| Tocchi il **globo** o **ASCOLTA** | Jarvis ascolta dal microfono |
+| Tocchi una **finestra** | Si apre. La sposti trascinandola, la ingrandisci con due dita o **Ctrl + rotella**, la chiudi con la ✕ o lanciandola verso il bordo |
+| Le **frecce** accanto alla finestra | La legge ad alta voce, pagina prima, pagina dopo |
+| Tieni premuta mezzo secondo una **stanza** e vai su o giù | Cambi i gradi (se hai permesso i comandi) |
+| Trascini il punto **CASA** sul tetto | Tutte le stanze insieme, con conferma |
+| Doppio tocco sulla **casa** | Si apre nelle stanze |
+| **F11**, **F2**, **Esc** | Schermo intero, solo il globo, indietro |
+
+<p align="center"><img src="immagini/mark3-casa.jpg" alt="La finestra CASA con temperature, luci e mappa del calore" width="900"></p>
+
+- **La pianta di casa tua**: copia `personalizza/pianta_esempio.txt` in `personalizza/pianta.txt` e scrivi una riga per stanza.
+- **YouTube**: `YOUTUBE_CANALE` e una `YOUTUBE_API_KEY` gratuita nel `.env`. Instagram e TikTok non danno questi numeri con una semplice chiave.
+- **Preferisci il browser?** `GRAFICA=no` nel `.env`, oppure avvia con `--senza-grafica`. Sul telefono resta la pagina di MARK II.
+- Serve un computer con uno schermo. Su un Raspberry molto vecchio può andare a scatti: lì meglio il browser.
+
+### Comandare la casa
+
+1. In **Home Assistant** assegna luci, termostati, sensori e prese alle **aree** (le stanze).
+2. Nel `.env`: `HA_URL` e `HA_TOKEN` (il tuo profilo → Sicurezza → «Token di accesso a lunga durata»).
+3. Solo se vuoi che Jarvis comandi: `HA_COMANDI=si`. Senza, guarda e basta.
+
+Le regole sono fisse e **non le decide l'intelligenza artificiale**: solo luci e termostati, gradi sempre tra `GRADI_MINIMI` e
+`GRADI_MASSIMI` e solo dopo il tuo «sì». Serrature, cancelli e allarmi non li tocca. Dopo ogni comando rilegge la casa e ti dice
+com'è andata davvero. Dagli altri dispositivi del Wi-Fi si può guardare ma non comandare: per farlo dal telefono usa Tailscale o Telegram.
+**Non è un sistema di sicurezza**: per caldaia e allarmi tieni i comandi originali.
 
 ## Jarvis sul telefono (MARK II)
 
@@ -284,8 +312,9 @@ che non funziona e scrivile che sei su Windows.
 ### 🍎 Mac e 🐧 Linux
 
 **Sul Mac, il modo facile:** scarica lo ZIP (**Code → Download ZIP**), aprilo e fai **doppio clic su
-`Avvia Jarvis.command`**. La prima volta il Mac potrebbe dire che lo sviluppatore non è identificato: tasto destro sul
-file → **Apri** → **Apri**. Installa tutto, ti chiede la chiave e accende Jarvis; le volte dopo lo accende e basta.
+`Avvia Jarvis.command`**. La prima volta il Mac dice che non può verificare chi l'ha fatto: premi **Fine**, poi
+Impostazioni di Sistema → **Privacy e sicurezza**, scendi fino a «Avvia Jarvis.command è stato bloccato» e premi **Apri comunque**
+(sui Mac meno recenti: tasto destro sul file → **Apri**). Installa tutto, ti chiede la chiave e accende Jarvis; le volte dopo lo accende e basta.
 
 **Con il Terminale** (Mac e Linux; sul Mac: Cmd+Spazio → scrivi `Terminale` → Invio), un comando alla volta:
 
@@ -299,7 +328,7 @@ cd jarvis
 - `./installa.sh` controlla Python (dalla 3.10 alla 3.13: se hai il 3.9 ti dice come avere il 3.12), installa i
   pacchetti, scarica la voce e l'orecchio (circa 400 MB, una volta sola) e ti chiede la chiave del cervello. Se un
   passaggio non riesce **si ferma e ti dice cosa fare**.
-- `./avvia.sh` accende Jarvis e apre il browser su **http://localhost:8765**, ma solo se si è acceso davvero; se no ti
+- `./avvia.sh` accende Jarvis e apre la grafica (la pagina nel browser è **http://localhost:8765**), ma solo se si è acceso davvero; se no ti
   dice dove guardare. Per spegnerlo: Ctrl+C nel Terminale. Le volte dopo: `cd jarvis` e poi `./avvia.sh`.
 - Per i vocali di Telegram serve `ffmpeg`: `brew install ffmpeg` sul Mac, `sudo apt install ffmpeg` su Linux.
   Su Linux, per il microfono, serve anche `sudo apt install libportaudio2`.
@@ -416,6 +445,9 @@ Per controllare cosa sente Jarvis, prova l'ascolto senza risposte: `python ascol
 - **"Grazie Jarvis"**, **"basta così"**, **"torna in standby"** → torna ad aspettare.
 - **"Jarvis ragiona"** → ragionamento approfondito; **"rapido"** per tornare normale.
 - **"Appunta: …"**, **"Cosa ho scritto su …?"**
+- **"Ricordami tra 20 minuti di …"**, **"Ricordami domani alle 9 di …"**, **"Quali promemoria ho?"**
+- **"Accendi la luce in studio"**, **"Metti il soggiorno a 21 gradi"** (poi **"sì"**), **"Che temperatura c'è in casa?"**, **"Quanto stiamo consumando?"**
+- **"Dobbiamo fare un video"**, **"Facciamo una grafica"**, **"Torna normale"**
 - **"Ci sono email importanti?"**, **"Riassumimi la posta"**
 - **"Mandamelo su Telegram"**, **"Scrivimi su Telegram una lista della spesa"**
 - **"Cerca le notizie su …"** (con Tavily)
@@ -454,6 +486,10 @@ I servizi si aspettano il progetto in `~/jarvis`: se è altrove, modifica le rig
 | `controlla_posta.py` | il controllo periodico della posta con avviso su Telegram |
 | `cervello.py` | gli appunti: ricerca per significato e rete disegnata nella pagina |
 | `voce_locale.py` | la voce Kokoro (miscela di due voci, una italiana) |
+| `interfaccia/` | la grafica di MARK III (`jarvis_mark3.py`), le finestre, la casa 3D, lo sfondo |
+| `mark3.py`, `casa.py` | promemoria, modalità, YouTube, dati delle finestre · la casa: lettura, comandi, consumi |
+| `accesso.py` | chi può dare ordini a Jarvis |
+| `prove/` | prove automatiche con una casa finta: `python prove/prova_mark3.py`, `python prove/prova_grafica.py` |
 | `web/mark2.html` | il pannello MARK II (globo `globo.js`, cervello `nucleo.js`, casa 3D `casa3d.js`, suono dell'upgrade `suoni.js`) |
 | `web/telefono.html`, `telefono.py` | la pagina del telefono e i suoi riquadri |
 | `personalizzazione.py`, `web/personale.js`, `personalizza/` | nome, voce, colore, personalità, comandi ed estensioni |
@@ -473,13 +509,14 @@ I servizi si aspettano il progetto in `~/jarvis`: se è altrove, modifica le rig
 ## Privacy
 
 - La voce e l'ascolto della parola di risveglio girano sul tuo computer.
+- Jarvis risponde solo alle sue pagine: gli ordini che arrivano di nascosto da altri siti vengono respinti.
 - Il testo delle domande va al servizio del cervello che configuri (Groq e/o Gemini) secondo le loro condizioni.
 - Le email e gli appunti vengono mandati al cervello solo quando li chiedi, e mai a Groq insieme alla cronologia.
 - Chiavi, appunti e copie della voce restano nella cartella del progetto e sono esclusi da Git (`.gitignore`).
 
 ## Così com'è
 
-Jarvis MARK II è fornito **così com'è**, gratuitamente, **senza garanzie e senza assistenza**: lo condivido come punto di
+Jarvis MARK III è fornito **così com'è**, gratuitamente, **senza garanzie e senza assistenza**: lo condivido come punto di
 partenza, ma non posso aiutare a installarlo o a risolvere i problemi di ciascuno. Se trovi un errore puoi segnalarlo
 nella scheda *Issues* di questa pagina (senza mai incollare le tue chiavi), senza garanzia di risposta.
 Usandolo, ti assumi la responsabilità di come lo usi e dei servizi che colleghi.
@@ -488,7 +525,8 @@ Usandolo, ti assumi la responsabilità di come lo usi e dei servizi che colleghi
 
 [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) (voce) · [Vosk](https://alphacephei.com/vosk/) (ascolto) ·
 [Groq](https://groq.com) e [Gemini](https://ai.google.dev) (cervello) · [Tavily](https://tavily.com) (ricerca) ·
-[Open-Meteo](https://open-meteo.com) (meteo) · font [Orbitron](https://fonts.google.com/specimen/Orbitron) (OFL).
+[Open-Meteo](https://open-meteo.com) (meteo) · font [Orbitron](https://fonts.google.com/specimen/Orbitron) (OFL) ·
+[Qt per Python](https://doc.qt.io/qtforpython/) (grafica, LGPL).
 
 Jarvis è un progetto amatoriale non collegato a Marvel o Disney.
 
@@ -503,6 +541,22 @@ Jarvis base è gratis e lo resterà. Se ti è stato utile e ti va di supportare 
 ---
 
 ## Aggiornamenti precedenti
+
+> 🆕 **MARK II – 20 dicembre 2026: Jarvis sul telefono, per tutti, e tutto personalizzabile.**
+> - ✨ **Pannello nuovo**: globo dorato, cervello, riquadri e animazione **UPGRADE** la prima volta che lo apri.
+> - 🎨 **Il TUO assistente**: scegli **nome** (es. «Friday»), **voce**, **colore** e **personalità**, e aggiungi i tuoi
+>   **comandi senza programmare** ([come](#personalizza-il-tuo-assistente-mark-ii1)).
+> - **Una pagina nuova per lo smartphone** (`/telefono`): in alto il globo di Jarvis (tocchi e scrivi, o detti con il
+>   microfono della tastiera), sotto dei riquadri che **compaiono solo se hai quello che serve**:
+>   **avvisi**, **meteo** (con `LAT` e `LON`), **agenda** di oggi e domani (con l'indirizzo iCal del tuo calendario),
+>   **casa** (se hai Home Assistant: stanze con gradi, umidità e CO₂, chi c'è, luci accese, finestre aperte),
+>   **appunti** e **servizi**. Senza sensori in casa va benissimo lo stesso: vedi solo i riquadri che ti servono.
+> - Dal telefono la pagina si apre **da sola**: basta l'indirizzo di sempre. Il tasto «pannello» riporta a quella completa.
+> - **Scegli tu** quali riquadri vedere e in che ordine: file `personalizza/telefono.txt`.
+> - **Home Assistant in sola lettura**: Jarvis legge le tue *aree* (niente da configurare stanza per stanza) e non
+>   comanda nessun dispositivo.
+> - **Voce di riserva corretta**: chi non aveva la voce Kokoro sentiva Jarvis leggere ad alta voce delle istruzioni in
+>   inglese («audio profile… language Italian…»). Sparite.
 
 > 🆕 **Aggiornamento dell'11 dicembre 2026: grazie alle vostre segnalazioni!**
 > Molti di voi lo hanno provato, soprattutto su Windows, e mi avete scritto cosa non andava. Oggi ho caricato le correzioni:

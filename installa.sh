@@ -8,7 +8,7 @@ ferma() { echo; echo "[!] $1"; echo "    Niente è stato rotto: correggi e rilan
 
 echo
 echo " =================================================="
-echo "     J.A.R.V.I.S. 1.0 Base  -  installazione"
+echo "     J.A.R.V.I.S. MARK III  -  installazione"
 echo " =================================================="
 echo
 
@@ -44,6 +44,9 @@ echo "[2/4] Installo i pacchetti di Jarvis: qualche minuto..."
 REQ="-r requirements.txt"
 [ "$(uname)" = "Darwin" ] && REQ="$REQ -r requirements-hud.txt"
 .venv/bin/python -m pip install $REQ --disable-pip-version-check || ferma "Installazione dei pacchetti NON riuscita (vedi gli errori qui sopra)."
+
+# ---- MARK III: la grafica a tutto schermo (facoltativa: se non va, resta la pagina nel browser)
+.venv/bin/python -m pip install -r requirements-mark3.txt --disable-pip-version-check -q || echo "      Grafica di MARK III non installata su questo sistema: Jarvis userà la pagina nel browser."
 
 # ---- MARK II: c'era già un Jarvis? Porto qui .env, appunti, voce e modelli (niente da riscaricare)
 .venv/bin/python importa.py || true
