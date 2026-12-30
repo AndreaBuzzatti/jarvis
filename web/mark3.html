@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#02060c">
+<title>J.A.R.V.I.S. MARK III</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icona.png">
+<style>
+/* MARK III per telefono, tablet e browser: stesso stile e stessi dati della grafica a tutto schermo (interfaccia/) */
+@font-face{font-family:Orbitron;src:url(/font/Orbitron.ttf);font-weight:400 900;font-display:swap}
+:root{--rgb:46,168,255;--blu:rgb(var(--rgb));--luce:#a0d7ff;--testo:#cfe8ff;--tenue:#7fa6c8;--rosso:#ff3b30;--oro:#ffc85a;--ambra:#ffb35c;
+  --orb:Orbitron,Menlo,Consolas,monospace;--mono:Menlo,Consolas,"DejaVu Sans Mono",monospace;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#02060c}body{margin:0;min-height:100%;color:var(--testo);font:15px/1.45 var(--mono);-webkit-text-size-adjust:100%}
+#sfondo{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+#tutto{display:grid;gap:6px 26px;max-width:1500px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 8px) 18px calc(env(safe-area-inset-bottom,0px) + 116px);
+  grid-template:"testa" "globo" "casa" "sx" "dx" / minmax(0,1fr)}
+header{grid-area:testa;text-align:center;position:relative}
+#sigla{font:600 11px var(--orb);letter-spacing:.5em;margin-right:-.5em;color:var(--luce);text-shadow:0 0 12px var(--blu)}
+h1{margin:0;font:800 clamp(28px,7vw,46px)/1.15 var(--orb);letter-spacing:.16em;margin-right:-.16em;background:linear-gradient(#fbfdff,#cfd6de 24%,#b5443d 48%,#7a201b 54%,#c9b7a8 64%,#f3e4d6 84%,#a89a90);
+  -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(255,170,90,.45))}
+#ora{position:absolute;right:0;top:2px;font:800 17px var(--orb);color:#fff;text-shadow:0 0 10px var(--blu)}
+#globoBox{grid-area:globo;display:flex;flex-direction:column;align-items:center;min-width:0}
+#globo{width:190px;height:190px;cursor:pointer;touch-action:manipulation}
+#risposta{min-height:2.9em;max-width:640px;text-align:center;font-size:16px;color:#e6f4ff;text-shadow:0 0 10px rgba(var(--rgb),.7);margin:0 0 4px;white-space:pre-wrap;overflow-wrap:anywhere}
+#risposta.muto{font-size:13px;color:var(--tenue)}
+#casa{grid-area:casa;width:100%;height:clamp(230px,62vw,330px);touch-action:pan-y;cursor:grab}
+.col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 22px;align-content:start;align-items:start;min-width:0}
+#sx{grid-area:sx}#dx{grid-area:dx;margin-top:16px}
+.riq{all:unset;box-sizing:border-box;display:block;min-width:0;cursor:pointer;border-left:3px solid var(--rosso);padding:0 0 2px 11px;overflow:hidden}
+.riq:focus-visible,.t:focus-visible,#barra button:focus-visible{outline:2px solid var(--luce);outline-offset:3px}
+.riq.largo{grid-column:1/-1}
+.tag{display:inline-block;background:rgba(255,59,48,.88);color:#fff;font:700 11px var(--orb);letter-spacing:.22em;padding:4px 4px 4px 8px;box-shadow:0 0 14px rgba(var(--rgb),.75);max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.big{font:800 31px/1.2 var(--orb);color:#fff;text-shadow:0 0 14px var(--blu);margin-top:5px;white-space:nowrap}
+.sotto{color:var(--tenue);font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.una{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.due{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.coppia{display:flex;justify-content:space-between;gap:10px}.coppia b{color:#fff}
+.caldo{color:#ff6a5e!important}.ambra{color:var(--ambra)}
+.colonne{display:flex;align-items:flex-end;gap:4px;height:56px;margin-top:6px}
+.colonne i{flex:1;background:repeating-linear-gradient(0deg,rgba(255,59,48,.85) 0 3px,transparent 3px 6px);border-top:4px solid var(--oro);min-height:5px}
+/* finestra aperta: vetro che nasce dal punto toccato */
+#velo{position:fixed;inset:0;z-index:5;display:none;place-items:center;padding:14px 12px 104px;background:rgba(0,4,10,.5)}
+#velo.su{display:grid}
+#vetro{width:min(760px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;background:linear-gradient(150deg,rgba(60,108,156,.93),rgba(18,44,74,.95) 38%,rgba(6,18,32,.97));
+  border:1px solid rgba(255,190,150,.6);border-radius:6px 24px 6px 24px;box-shadow:0 0 34px rgba(var(--rgb),.45);padding:20px 20px 24px;position:relative;animation:nasce .45s cubic-bezier(.2,.8,.3,1)}
+@keyframes nasce{from{clip-path:circle(0 at var(--x) var(--y))}to{clip-path:circle(150% at var(--x) var(--y))}}
+#vetro::before{content:"";position:absolute;left:24px;top:-1px;width:70px;height:3px;background:var(--rosso);box-shadow:0 0 10px var(--rosso)}
+#vetro .tag{font-size:15px;padding:7px 8px 7px 13px;margin-bottom:16px}
+#chiudi{position:absolute;right:10px;top:10px;width:46px;height:46px;border:0;background:none;color:var(--luce);font-size:24px;cursor:pointer}
+#vetro p{margin:0 0 12px;overflow-wrap:anywhere}
+.stanza{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;border-top:1px solid rgba(var(--rgb),.25);padding:12px 0}
+.stanza.scalda{background:linear-gradient(90deg,rgba(255,70,70,.3),transparent);margin:0 -10px;padding:12px 10px;border-radius:10px}
+.stanza .gradi{font:800 27px var(--orb);color:#fff}
+.tasti{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.t{border:1.5px solid rgba(160,215,255,.6);background:rgba(var(--rgb),.14);color:#fff;border-radius:13px;min-height:46px;min-width:52px;padding:0 15px;font:700 13px var(--orb);letter-spacing:.1em;cursor:pointer}
+.t.on{border-color:var(--ambra);background:rgba(255,179,92,.28)}
+.modi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.modi .t{min-height:88px;line-height:1.7}.modi small{display:block;font:12px var(--mono);letter-spacing:0;color:var(--testo)}
+.asta{height:9px;border-radius:5px;background:rgba(var(--rgb),.2);margin:3px 0 12px}.asta i{display:block;height:100%;border-radius:5px;background:var(--rosso)}
+/* in basso */
+#basso{position:fixed;left:0;right:0;bottom:0;z-index:6;background:linear-gradient(transparent,rgba(2,6,12,.96) 26%);padding-bottom:env(safe-area-inset-bottom,0px)}
+#barra{display:flex;gap:8px;max-width:860px;margin:0 auto;padding:16px 12px 10px}
+#q{flex:1;min-width:0;height:48px;border-radius:14px;border:1.5px solid rgba(160,215,255,.55);background:rgba(8,26,46,.94);color:#fff;font:16px var(--mono);padding:0 15px;outline:none}
+#q:focus{border-color:var(--oro)}
+#barra button{height:48px;min-width:48px;border-radius:14px;border:1.5px solid rgba(160,215,255,.55);background:rgba(8,26,46,.94);color:#fff;font-size:18px;cursor:pointer}
+#nastro{height:22px;overflow:hidden;background:rgba(150,28,22,.92);border-top:1px solid #ff786e;white-space:nowrap;font:700 12px/21px var(--mono);color:#fff}
+#nastro span{display:inline-block;animation:scorre 60s linear infinite}@keyframes scorre{to{transform:translateX(-50%)}}
+#dove{grid-area:auto;text-align:center;font-size:12px;margin-top:20px}#dove a{color:var(--tenue)}
+@media (min-width:980px){#tutto{grid-template:"testa testa testa" auto "sx globo dx" auto "sx casa dx" minmax(300px,1fr) / minmax(210px,300px) minmax(0,1fr) minmax(210px,300px)}
+  .col{grid-template-columns:minmax(0,1fr);gap:24px}#dx{margin-top:0}#dx .riq{border-left:0;border-right:3px solid var(--rosso);padding:0 11px 2px 0;text-align:right}#dx .colonne{direction:ltr}
+  #casa{height:max(300px,calc(100vh - 500px))}#globo{width:210px;height:210px}#ora{font-size:34px}#dove{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){#nastro span,#vetro{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="sfondo" aria-hidden="true"></canvas>
+<div id="tutto">
+  <header><div id="sigla">J.A.R.V.I.S.</div><h1>MARK III</h1><div id="ora">--:--</div></header>
+  <div id="globoBox"><canvas id="globo" role="button" tabindex="0" aria-label="Tocca per parlare"></canvas><div id="risposta" class="muto" aria-live="polite">Tocca il globo e parla, oppure scrivi qui sotto.</div></div>
+  <canvas id="casa" aria-label="La casa in 3D"></canvas>
+  <div class="col" id="sx"></div>
+  <div class="col" id="dx"></div>
+  <div id="dove"><a href="/?mark2=1">pannello MARK II</a></div>
+</div>
+<div id="velo"><div id="vetro" role="dialog" aria-modal="true"></div></div>
+<div id="basso">
+  <form id="barra" autocomplete="off"><button type="button" id="voce" aria-label="Risposte a voce">🔊</button>
+    <input id="q" placeholder="Scrivi…" enterkeyhint="send" aria-label="Scrivi a Jarvis"><button type="button" id="mic" hidden aria-label="Parla">🎙</button><button aria-label="Invia">➤</button></form>
+  <div id="nastro" aria-hidden="true"><span></span></div>
+</div>
+<script src="/mark3.js"></script>
+</body>
+</html>

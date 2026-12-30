@@ -88,7 +88,7 @@ form{display:flex;gap:10px;grid-column:2}
   <div id="basso">
     <form id="f" autocomplete="off"><input id="q" data-nome-segnaposto placeholder="Scrivi a Jarvis…">
       <button type="button" class="tasto" id="mic">PARLA</button><button type="submit" class="tasto">INVIA</button></form>
-    <div id="link"><a href="/telefono">telefono</a><a href="/?classico=1">pannello classico</a><a href="/?upgrade=1">rivedi l'upgrade</a></div>
+    <div id="link"><a href="/">MARK III</a><a href="/telefono?mark2=1">telefono</a><a href="/?classico=1">pannello classico</a><a href="/?upgrade=1">rivedi l'upgrade</a></div>
   </div>
 </div>
 <div id="up"><div id="upRiga"></div><div id="upMark">MARK I</div><div class="via" id="upVia">TOCCA PER L'UPGRADE</div></div>
@@ -103,7 +103,7 @@ form{display:flex;gap:10px;grid-column:2}
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const sp = new URLSearchParams(location.search);
-if (matchMedia('(max-width:700px)').matches && !sp.has('completa')) location.replace('/telefono');
+if (matchMedia('(max-width:700px)').matches && !sp.has('completa')) location.replace('/telefono?mark2=1');
 let CFG = {}, locale = '', stato = 'riposo';
 const globo = GloboDorato($('globo')), cervello = Nucleo($('cervello'));
 fetch('/config').then(r => r.json()).then(c => { CFG = c; applicaPersonale(c); }).catch(() => {});

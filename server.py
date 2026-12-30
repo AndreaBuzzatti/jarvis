@@ -711,7 +711,10 @@ class H(BaseHTTPRequestHandler):
         elif percorso == "/config":
             self._json(configurazione_pagina())
         elif percorso == "/finestre":
-            self._json(mark3.finestre(CONVERSAZIONE, posta_importante(), stato()["servizi"], ragionando))
+            f = mark3.finestre(CONVERSAZIONE, posta_importante(), stato()["servizi"], ragionando)
+            if f["casa"] and not accesso.di_qui(self.client_address[0]):
+                f["casa"]["comandi"] = False                      # dal Wi-Fi si guarda e basta: niente tasti inutili
+            self._json(f)
         elif percorso == "/visibilita":
             self._json({"modo": FINESTRE_MODO["modo"], "interazione": leggi_interazione(), "voce": SVEGLIA_VOCE["sveglia"]})
         elif percorso == "/nota":
@@ -721,15 +724,15 @@ class H(BaseHTTPRequestHandler):
         elif percorso == "/telefono/dati":             # MARK II: i riquadri del telefono (telefono.py)
             self._json(telefono.dati(env, stato()["servizi"], posta_importante()))
         elif percorso in ("/telefono", "/telefono/"):
-            dati = (CARTELLA / "web" / "telefono.html").read_bytes()
+            dati = (CARTELLA / "web" / ("telefono.html" if "mark2=1" in self.path else "mark3.html")).read_bytes()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.end_headers()
             self.wfile.write(dati)
         elif percorso in ("/", "/index.html"):
-            # MARK II: il pannello nuovo (web/mark2.html); quello di prima con /?classico=1 (o /index.html)
+            # MARK III (web/mark3.html), per telefono, tablet e browser. MARK II con /?mark2=1, MARK I con /?classico=1 (o /index.html)
             classico = percorso == "/index.html" or "classico=1" in self.path
-            dati = (CARTELLA / "web" / ("index.html" if classico else "mark2.html")).read_bytes()
+            dati = (CARTELLA / "web" / ("index.html" if classico else "mark2.html" if re.search(r"mark2=1|completa=1|upgrade=", self.path) else "mark3.html")).read_bytes()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.end_headers()

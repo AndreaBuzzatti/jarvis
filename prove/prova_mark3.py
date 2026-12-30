@@ -146,7 +146,8 @@ try:
     ok("Confermo" in json.loads(chiama("/chat", {"message": "metti la camera a 19 gradi"})[1])["reply"], "chat")
     ok(json.loads(chiama("/casa", {"stanze": {"Camera": 17.5}})[1])["casa"]["stanze"]["Camera"]["obiettivo"] == 17.5, "gradi dalla grafica")
     ok(chiama("/casa", {"stanze": {"Camera": 20}}, Origin="https://altro.example")[0] == 403, "sito estraneo respinto")
-    ok(chiama("/chat", ["x"])[0] == 400 and chiama("/")[0] == 200, "richieste strane, pagina")
+    ok(chiama("/chat", ["x"])[0] == 400 and b"/mark3.js" in chiama("/")[1] and b"/mark3.js" in chiama("/telefono")[1], "richieste strane, pagina")
+    ok(b"globo.js" in chiama("/?mark2=1")[1] and b"MARK II" in chiama("/telefono?mark2=1")[1] and chiama("/mark3.js")[0] == chiama("/font/Orbitron.ttf")[0] == 200, "MARK II c'è ancora")
     chiama("/comando", {"azione": "modalita", "valore": "grafica"})
     ok(json.loads(chiama("/finestre")[1])["modalita"]["modo"] == "grafica", "modalità dai tasti")
 finally:

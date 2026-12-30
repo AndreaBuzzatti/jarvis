@@ -3,6 +3,7 @@
 > 🆕 **MARK III: la grafica a tutto schermo.**
 > - 🌐 **Una finestra nuova, non più solo il browser**: globo, orbite, finestre di vetro che si aprono, si spostano e si
 >   lanciano via, colonne luminose, striscia che scorre. Con il mouse o con uno schermo touch.
+> - 📱 **Lo stesso stile anche sul telefono**, sul tablet e nel browser, con la casa in 3D e i comandi.
 > - ⬆️ **UPGRADE**: la prima volta parte in stile MARK II; tocchi il tasto e si trasforma.
 > - 🏠 **Casa tua in 3D**: con Home Assistant le stanze compaiono da sole, oppure scrivi tu la pianta in un file di testo.
 > - 💡 **La casa si comanda** (solo se lo permetti): luci subito, gradi solo dopo il tuo «sì» e solo entro i limiti che scegli.
@@ -90,8 +91,13 @@ Si apre da sola quando accendi Jarvis. I dati compaiono solo se ci sono: senza c
 
 - **La pianta di casa tua**: copia `personalizza/pianta_esempio.txt` in `personalizza/pianta.txt` e scrivi una riga per stanza.
 - **YouTube**: `YOUTUBE_CANALE` e una `YOUTUBE_API_KEY` gratuita nel `.env`. Instagram e TikTok non danno questi numeri con una semplice chiave.
-- **Preferisci il browser?** `GRAFICA=no` nel `.env`, oppure avvia con `--senza-grafica`. Sul telefono resta la pagina di MARK II.
+- **Preferisci il browser?** `GRAFICA=no` nel `.env`, oppure avvia con `--senza-grafica`. Vedi la stessa grafica in versione web.
 - Serve un computer con uno schermo. Su un Raspberry molto vecchio può andare a scatti: lì meglio il browser.
+
+<p align="center"><img src="immagini/mark3-telefono.jpg" alt="MARK III sul telefono: la pagina e la finestra CASA" width="620"></p>
+
+**Sul telefono e sul tablet** apri lo stesso indirizzo di prima ([come](#jarvis-sul-telefono-mark-ii)): i riquadri si toccano e si aprono. La pagina di
+MARK II c'è ancora: `/?mark2=1`, o `/telefono?mark2=1`.
 
 ### Comandare la casa
 
@@ -153,7 +159,7 @@ Al centro il **globo dorato** (si trascina col dito e, lanciato, continua a gira
 (i tuoi appunti: tocca un neurone per leggerlo) e lo stato di Jarvis; a destra ora e riquadri (meteo, agenda, casa,
 avvisi: solo quelli che hai, nell'ordine di `personalizza/telefono.txt`). Con Home Assistant c'è anche la **casa 3D**:
 una stanza per ogni area, colorata dalla temperatura (blu freddo, oro, arancione caldo), che gira e si trascina. La prima volta parte l'animazione **UPGRADE** (MARK I → MARK II), poi la rivedi con
-`/?upgrade=1`. Il pannello di prima c'è ancora: `http://localhost:8765/?classico=1`.
+`/?upgrade=1`; il pannello si apre con `/?mark2=1`. Quello ancora prima c'è ancora: `http://localhost:8765/?classico=1`.
 
 <p align="center"><img src="immagini/mark2-pannello.jpg" alt="Il pannello MARK II: globo dorato, cervello, ora, meteo, agenda, casa e avvisi" width="900"></p>
 
@@ -490,6 +496,7 @@ I servizi si aspettano il progetto in `~/jarvis`: se è altrove, modifica le rig
 | `mark3.py`, `casa.py` | promemoria, modalità, YouTube, dati delle finestre · la casa: lettura, comandi, consumi |
 | `accesso.py` | chi può dare ordini a Jarvis |
 | `prove/` | prove automatiche con una casa finta: `python prove/prova_mark3.py`, `python prove/prova_grafica.py` |
+| `web/mark3.html`, `web/mark3.js` | MARK III per telefono, tablet e browser |
 | `web/mark2.html` | il pannello MARK II (globo `globo.js`, cervello `nucleo.js`, casa 3D `casa3d.js`, suono dell'upgrade `suoni.js`) |
 | `web/telefono.html`, `telefono.py` | la pagina del telefono e i suoi riquadri |
 | `personalizzazione.py`, `web/personale.js`, `personalizza/` | nome, voce, colore, personalità, comandi ed estensioni |

@@ -23,7 +23,7 @@ _FAMIGLIE = {}
 
 
 def carica_caratteri():
-    fid = QFontDatabase.addApplicationFont(str(QUI / "font" / "Orbitron.ttf"))
+    fid = QFontDatabase.addApplicationFont(str(QUI.parent / "web" / "font" / "Orbitron.ttf"))
     fam = QFontDatabase.applicationFontFamilies(fid)
     _FAMIGLIE["orbitron"] = fam[0] if fam else "Sans"
     disponibili = set(QFontDatabase.families())
