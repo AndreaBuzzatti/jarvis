@@ -56,6 +56,7 @@ ok(accesso.di_qui("127.0.0.1") and accesso.di_qui("100.101.2.3") and not accesso
 # ---- casa
 s = casa.stanze(True)
 ok(list(s) == ["Soggiorno", "Cucina", "Bagno", "Camera", "Studio"] and s["Soggiorno"]["scalda"] and not s["Camera"]["scalda"], "stanze")
+ok(s["Soggiorno"]["attuale"] == 19.4 and s["Camera"]["obiettivo"] == 18, "sensori interni delle valvole e condizionatori non contano")
 ok(s["Studio"]["co2"] == 1260 and s["Cucina"]["prese"][0]["watt"] == 62, "aria e chilowatt")
 ok("lock" not in json.dumps(s), "le serrature non si vedono nemmeno")
 ok("accese" in g("Jarvis, accendi la luce in studio") and manda()[1]["entity_id"] == ["light.studio"], "luce accesa")
@@ -64,6 +65,7 @@ ok("quale stanza" in g("accendi la luce"), "chiede la stanza")
 n = len(casa_finta.COMANDI)
 ok("Confermo?" in g("metti il soggiorno a 22 gradi") and len(casa_finta.COMANDI) == n, "propone senza toccare")
 ok("22 gradi" in g("sì") and manda()[1]["temperature"] == 22, "col sì lo fa")
+g("metti la camera a 19 gradi"); g("sì"); ok(manda()[1]["entity_id"] == ["climate.camera"], "il condizionatore non si tocca"); g("metti la camera a 18 gradi"); g("sì")
 ok("Confermo?" in g("ho freddo in camera") and "Non tocco" in g("no"), "col no niente")
 g("metti il soggiorno a 20 gradi"); g("che temperatura c'è in casa?"); n = len(casa_finta.COMANDI)
 ok(g("sì") is None and len(casa_finta.COMANDI) == n, "una proposta vecchia non vale più")
@@ -82,6 +84,12 @@ e = casa.energia(t + 3600)
 ok(abs(e["kwh"] - 1) < .02 and e["euro"] == .3 and len(e["ore"]) == 12, "chilowattora")
 casa.segna_energia(1000, t + 9 * 3600)
 ok(casa.energia(t + 9 * 3600)["kwh"] < 1.1, "a computer spento non inventa")
+
+casa_finta.STATI["climate.sala"][0] = "off"
+casa.stanze(True)
+ok("termostato acceso" in g("metti il soggiorno a 21 gradi"), "termostato spento")
+casa_finta.STATI["climate.sala"][0] = "heat"
+casa.stanze(True)
 
 # ---- promemoria
 dove = lambda f, ora=(10, 0): (mark3.promemoria(f, time.mktime((2026, 12, 30, *ora, 0, 0, 0, -1))) or "")       # noqa: E731

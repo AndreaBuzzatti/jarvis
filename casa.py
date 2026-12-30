@@ -22,7 +22,8 @@ from impostazioni import CARTELLA, env, titolo
 FILE_ENERGIA = CARTELLA / "energia.json"
 SI = {"si", "ok", "va bene", "confermo", "procedi", "certo", "fallo", "si grazie", "si procedi", "si confermo"}
 NO = {"no", "annulla", "lascia stare", "no grazie"}
-AREE = """[{% for a in areas() %}{"nome": {{ area_name(a) | to_json }}, "cose": {{ area_entities(a) | to_json }}}{{ "," if not loop.last }}{% endfor %}]"""
+AREE = """[{% for a in areas() %}{"nome": {{ area_name(a) | to_json }}, "cose": {{ area_entities(a) | to_json }}, "interni": [{% for c in area_entities(a) if c[:8] == "climate." %}{{ device_entities(device_id(c)) | to_json }}{{ "," if not loop.last }}{% endfor %}]}{{ "," if not loop.last }}{% endfor %}]"""
+RISCALDA = ("heat", "auto", "heat_cool")            # un condizionatore in raffrescamento o ventilazione non è un termostato
 _memo = {"t": 0.0, "stanze": {}, "errore": "", "aree": [], "t_aree": 0.0}
 _proposta = {}
 _lucchetto = threading.RLock()
@@ -68,6 +69,7 @@ def riassumi(aree, stati):
     for a in aree:
         gradi, dal_termostato, umidita, co2 = [], [], [], []
         s = {"luci": [], "termostati": [], "prese": []}
+        interni = {e for g in a.get("interni", []) for e in g}      # i sensori dentro le valvole falserebbero la media
         for eid in a["cose"]:
             st = per_id.get(eid)
             if not st or st.get("state") in ("unavailable", "unknown", None):
@@ -78,16 +80,16 @@ def riassumi(aree, stati):
                 s["luci"].append({"id": eid, "nome": nome, "accesa": st["state"] == "on"})
             elif tipo == "climate":
                 attuale, ob, azione = _num(at.get("current_temperature")), _num(at.get("temperature")), at.get("hvac_action")
-                acceso = st["state"] != "off"
+                acceso = st["state"] in RISCALDA
                 if attuale is not None:
                     dal_termostato.append(attuale)
                 scalda = azione in ("heating", "preheating") if azione else bool(
                     acceso and st["state"] == "heat" and None not in (attuale, ob) and attuale < ob - .2)
                 s["termostati"].append({"id": eid, "nome": nome, "obiettivo": ob if acceso else None, "scalda": scalda})
             elif tipo == "sensor" and v is not None:
-                if classe == "temperature" and -30 < v < 60 and at.get("unit_of_measurement", "°C") == "°C":
+                if classe == "temperature" and eid not in interni and -30 < v < 60 and at.get("unit_of_measurement", "°C") == "°C":
                     gradi.append(v)
-                elif classe == "humidity" and 0 <= v <= 100:
+                elif classe == "humidity" and eid not in interni and 0 <= v <= 100:
                     umidita.append(v)
                 elif classe == "carbon_dioxide" and 200 < v < 10000:
                     co2.append(v)
@@ -158,7 +160,7 @@ def imposta(piano):
     s, scelti = stanze(), {}
     for nome, g in piano.items():
         g = _num(g)
-        ids = [t["id"] for t in s.get(nome, {}).get("termostati", [])]
+        ids = [t["id"] for t in s.get(nome, {}).get("termostati", []) if t["obiettivo"] is not None]
         if ids and g is not None:
             scelti[nome] = (ids, max(MINIMO, min(MASSIMO, round(g * 2) / 2)))
     if not scelti:
@@ -179,8 +181,8 @@ def _quale(frase):
 
 
 def _proponi(nome, gradi):
-    if not stanze()[nome]["termostati"]:
-        return f"In {nome} non vedo termostati."
+    if stanze()[nome]["obiettivo"] is None:
+        return f"In {nome} non vedo un termostato acceso."
     if not MINIMO <= gradi <= MASSIMO:
         return f"Resto tra {bello(MINIMO)} e {bello(MASSIMO)} gradi, {titolo()}."
     _proposta.update(piano={nome: gradi}, scade=time.time() + 60)

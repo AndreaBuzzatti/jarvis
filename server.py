@@ -6,7 +6,7 @@ Avvio:  python server.py   (poi apri http://localhost:8765 nel browser, anche da
 Il cervello usa servizi gratuiti: Groq (veloce) e Gemini (riserva). La voce è Kokoro, gratuita e sul tuo computer;
 se manca, usa la voce di Gemini. Niente di quello che scrivi finisce su servizi diversi da quelli che configuri.
 """
-import base64, hashlib, io, json, re, threading, time, urllib.error, urllib.parse, urllib.request, wave
+import base64, hashlib, io, json, re, sys, threading, time, urllib.error, urllib.parse, urllib.request, wave
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import accesso
@@ -825,6 +825,12 @@ class H(BaseHTTPRequestHandler):
         pass
 
 
+class Server(ThreadingHTTPServer):
+    def handle_error(self, richiesta, indirizzo):
+        if not isinstance(sys.exc_info()[1], (BrokenPipeError, ConnectionResetError, ConnectionAbortedError)):   # ha solo chiuso la pagina
+            super().handle_error(richiesta, indirizzo)
+
+
 if __name__ == "__main__":
     threading.Thread(target=voce_locale.precarica, daemon=True).start()
     threading.Thread(target=_controlla_chiavi, daemon=True).start()
@@ -832,4 +838,4 @@ if __name__ == "__main__":
     print(f"Jarvis è pronto su http://localhost:{PORTA}",
           "(aperto alla rete di casa)" if HOST != "127.0.0.1" else "", flush=True)
     # JARVIS_HOST=0.0.0.0 nel .env apre la pagina agli altri dispositivi di casa (smartphone, tablet). Mai a internet.
-    ThreadingHTTPServer((HOST, PORTA), H).serve_forever()
+    Server((HOST, PORTA), H).serve_forever()

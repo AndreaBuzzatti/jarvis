@@ -19,15 +19,17 @@ STATI = {
     "light.studio": ["off", {"friendly_name": "Lampada studio"}], "light.camera": ["off", {"friendly_name": "Abat-jour"}],
     "climate.sala": ["heat", {"friendly_name": "Termo sala", "temperature": 21, "current_temperature": 19.4, "hvac_action": "heating"}],
     "climate.camera": ["heat", {"friendly_name": "Termo camera", "temperature": 18, "current_temperature": 18.4, "hvac_action": "idle"}],
+    "sensor.termo_sala_richiesti": _g("Termo sala Temperatura", 16.0),
+    "climate.split": ["fan_only", {"friendly_name": "Split camera", "temperature": 27, "current_temperature": 30}],
     "sensor.t_sala": _g("T sala", 19.4), "sensor.t_cucina": _g("T cucina", 20.1), "sensor.t_bagno": _g("T bagno", 21.5),
     "sensor.t_studio": _g("T studio", 19.8), "sensor.t_camera": _g("T camera", 18.4),
     "sensor.co2": ["1260", {"friendly_name": "Aria studio", "device_class": "carbon_dioxide", "unit_of_measurement": "ppm"}],
     "sensor.lav": _w("Lavatrice", 412), "sensor.tv": _w("TV e console", 74), "sensor.frigo": _w("Frigorifero", 0.062, "kW"),
     "lock.porta": ["locked", {"friendly_name": "Porta"}], "person.uno": ["home", {"friendly_name": "Marta"}],
 }
-AREE = [("Soggiorno", ["light.sala", "climate.sala", "sensor.t_sala", "sensor.tv", "lock.porta"]),
+AREE = [("Soggiorno", ["light.sala", "climate.sala", "sensor.t_sala", "sensor.termo_sala_richiesti", "sensor.tv", "lock.porta"]),
         ("Cucina", ["light.cucina", "sensor.t_cucina", "sensor.frigo"]), ("Bagno", ["sensor.t_bagno", "sensor.lav"]),
-        ("Camera", ["light.camera", "climate.camera", "sensor.t_camera"]), ("Studio", ["light.studio", "sensor.t_studio", "sensor.co2"])]
+        ("Camera", ["light.camera", "climate.split", "climate.camera", "sensor.t_camera"]), ("Studio", ["light.studio", "sensor.t_studio", "sensor.co2"])]
 COMANDI = []
 
 
@@ -49,7 +51,7 @@ class H(BaseHTTPRequestHandler):
         d = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         if self.path == "/api/template":
             entita = "entita" if "entita" in d["template"] else "cose"
-            return self._json([{"nome": a, entita: b} for a, b in AREE])
+            return self._json([{"nome": a, entita: b, "interni": [["climate.sala", "sensor.termo_sala_richiesti"]]} for a, b in AREE])
         COMANDI.append((self.path, d))
         for e in d.get("entity_id", []):
             if e.split(".")[0] not in ("light", "climate"):
