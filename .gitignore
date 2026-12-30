@@ -16,3 +16,12 @@ __pycache__/
 .DS_Store
 layout_finestre.json
 posta_importanti.json
+# MARK III
+energia.json
+promemoria.json
+youtube_oggi.json
+modalita.txt
+personalizza/pianta.txt
+mark.txt
+interfaccia/*.wav
+*.nuovo
