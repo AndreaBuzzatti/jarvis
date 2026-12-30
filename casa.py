@@ -232,6 +232,10 @@ def gestisci(messaggio, puo_comandare=True):
         if comando[0] == "luci":
             if not nome and not tutte:
                 return "In quale stanza? Oppure mi dica: tutte le luci."
+            if re.search(r"\b(tranne|meno|eccetto|escluso|esclusa)\b", f):       # «tutte tranne lo studio»
+                if not (nomi and tutte):
+                    return "Quali luci lascio come sono?"
+                nomi = [n for n in stanze() if n not in nomi]
             return luci(comando[1], nomi or list(stanze()))
         if len(nomi) > 1:
             return f"Una stanza alla volta, {titolo()}: quale?"

@@ -61,6 +61,7 @@ ok(s["Studio"]["co2"] == 1260 and s["Cucina"]["prese"][0]["watt"] == 62, "aria e
 ok("lock" not in json.dumps(s), "le serrature non si vedono nemmeno")
 ok("accese" in g("Jarvis, accendi la luce in studio") and manda()[1]["entity_id"] == ["light.studio"], "luce accesa")
 ok("spente" in g("spegni tutte le luci") and all(x[0] == "off" for k, x in casa_finta.STATI.items() if k.startswith("light")), "tutte le luci")
+g("spegni tutte le luci tranne quella in studio"); ok("light.studio" not in manda()[1]["entity_id"] and len(manda()[1]["entity_id"]) == 3, "tutte tranne una")
 ok("quale stanza" in g("accendi la luce"), "chiede la stanza")
 n = len(casa_finta.COMANDI)
 ok("Confermo?" in g("metti il soggiorno a 22 gradi") and len(casa_finta.COMANDI) == n, "propone senza toccare")
