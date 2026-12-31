@@ -87,7 +87,7 @@ Si apre da sola quando accendi Jarvis. I dati compaiono solo se ci sono: senza c
 | Le **frecce** accanto alla finestra | La legge ad alta voce, pagina prima, pagina dopo |
 | Tieni premuta mezzo secondo una **stanza** e vai su o giù | Cambi i gradi (se hai permesso i comandi) |
 | Trascini il punto **CASA** sul tetto | Tutte le stanze insieme, con conferma |
-| Doppio tocco sulla **casa** | Si apre nelle stanze |
+| Doppio tocco sulla **casa** | Si apre nelle stanze (anche sul telefono e nel browser) |
 | **F11**, **F2**, **Esc** | Schermo intero, solo il globo, indietro |
 
 <p align="center"><img src="immagini/mark3-casa.jpg" alt="La finestra CASA con temperature, luci e mappa del calore" width="900"></p>
