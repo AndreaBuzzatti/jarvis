@@ -358,7 +358,7 @@ def main():
     rec_basta = KaldiRecognizer(modello, frequenza, json.dumps(FRASI_BASTA, ensure_ascii=False))
     rec_libero = KaldiRecognizer(modello, frequenza)
 
-    ultimi = collections.deque(maxlen=6)            # dalla sola sua voce l'orecchio s'inventa «stop gervasio» per un attimo:
+    ultimi = collections.deque(maxlen=6)            # dalla sola sua voce l'orecchio s'inventa «stop jarvis» per un attimo:
                                                     # vale se lo sente in 4 degli ultimi 6 ottavi di secondo (prova: 0 falsi su 48)
     def ricomincia_stop():
         ultimi.clear()

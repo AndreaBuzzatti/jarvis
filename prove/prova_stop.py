@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import ascolta_sveglia as a
 
-N, DETTO = "jarvis", "A Treviso ora sono otto gradi, oggi si prevede pioggia."
+N, DETTO = "jarvis", "A Verona ora sono otto gradi, oggi si prevede pioggia."
 SI = [("basta così", "chiudi"), (N + " basta", "stop"), (N + " fermati", "stop"), ("fermati " + N, "stop"), (N + " smettila", "stop"),
       ("[unk] " + N + " basta", "stop"), (N + " basta così", "chiudi")]
 NO = [("basta", DETTO), (N + " stai zitto", DETTO), ("basta così " + N, DETTO), ("[unk] stop", DETTO), (N, DETTO), (N + " [unk] basta", DETTO), (N + " basta", "Basta un tocco sul pulsante."),
