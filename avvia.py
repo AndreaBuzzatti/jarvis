@@ -96,6 +96,28 @@ def accendi(script, registro):
                             cwd=CARTELLA), time.time()
 
 
+ACCESO = CARTELLA / ".acceso"                       # il numero di processo di chi lo ha acceso: riaprire il file = riavviare
+
+
+def spegni_l_altro():
+    if sys.platform == "win32" or not ACCESO.exists():
+        return False
+    try:
+        pid = int(ACCESO.read_text())
+        chi = subprocess.run(["ps", "-o", "command=", "-p", str(pid)], capture_output=True, text=True).stdout
+        if "avvia.py" not in chi or pid == os.getpid():
+            return False
+        os.kill(pid, signal.SIGTERM)
+    except (OSError, ValueError):
+        return False
+    for _ in range(40):
+        if not server_acceso():
+            time.sleep(1)
+            return True
+        time.sleep(.5)
+    return False
+
+
 def main():
     if not HUD:                                 # 11/12: provo subito le chiavi, così un errore si vede qui e non dopo
         import chiavi
@@ -106,8 +128,12 @@ def main():
         print(f"Jarvis non risponde su http://localhost:{PORTA}: prima accendilo (avvia.bat), poi l'HUD.")
         sys.exit(1)
     if not HUD and server_acceso():
-        print(f"Jarvis è già acceso su http://localhost:{PORTA} (c'è un'altra finestra aperta?).")
-        sys.exit(1)
+        if not spegni_l_altro():
+            print(f"Jarvis è già acceso su http://localhost:{PORTA}. Per riavviarlo chiudi prima l'altra finestra nera.")
+            sys.exit(1)
+        print("Jarvis era già acceso: l'ho spento e lo riaccendo.")
+    if not HUD:
+        ACCESO.write_text(str(os.getpid()))
     def basta(*_):
         raise KeyboardInterrupt
     for nome in ("SIGTERM", "SIGHUP"):          # fermato dal sistema: spengo anche le altre parti

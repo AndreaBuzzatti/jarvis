@@ -18,7 +18,7 @@ from pathlib import Path
 QUI = Path(__file__).resolve().parent
 SEGNO = "jarvis_nucleo.py"                       # c'è in ogni Jarvis Base e MARK II
 FILE = [".env", "voci.json", "posta_viste.json", "posta_importanti.json", "sveglia_voce.txt", "server_jarvis.txt",
-        "layout_finestre.json", "energia.json", "promemoria.json", "modalita.txt", "mark.txt"]
+        "layout_finestre.json", "energia.json", "promemoria.json", "spesa.json", "modalita.txt", "mark.txt"]
 CARTELLE = ["cervello", "modelli", "personalizza"]
 SALTA = {".git", ".venv", "node_modules", "Library", "AppData", "__pycache__", "Applications", "Pictures", "Music",
          "Movies", "Immagini", "Musica", "Video"}

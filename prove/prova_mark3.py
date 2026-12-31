@@ -18,7 +18,7 @@ QUI = Path(__file__).resolve().parent.parent
 if "--dentro" not in sys.argv:
     D = Path(tempfile.mkdtemp()) / "jarvis"
     shutil.copytree(QUI, D, ignore=shutil.ignore_patterns(".git", ".env", "modelli", ".venv*", "*.log", "cache_voce", "cervello", "energia.json",
-                                                         "promemoria.json", "youtube_oggi.json", "modalita.txt", "pianta.txt", "__pycache__", "immagini"))
+                                                         "promemoria.json", "spesa.json", "youtube_oggi.json", "modalita.txt", "pianta.txt", "__pycache__", "immagini"))
     (D / ".env").write_text("GROQ_API_KEY=finta\nNOME=Marta\nTITOLO=signora\nHA_URL=http://127.0.0.1:8798\nHA_TOKEN=finto\nHA_COMANDI=si\n"
                             "GRADI_MINIMI=16\nGRADI_MASSIMI=24\nCOSTO_KWH=0,30\nJARVIS_PORTA=8791\n", encoding="utf-8")
     esito = subprocess.run([sys.executable, str(D / "prove" / "prova_mark3.py"), "--dentro"], cwd=D, env=dict(os.environ, PYTHONUTF8="1")).returncode
@@ -97,6 +97,11 @@ ok("termostato acceso" in g("metti il soggiorno a 21 gradi"), "termostato spento
 casa_finta.STATI["climate.sala"][0] = "heat"
 casa.stanze(True)
 
+x = casa.senza_stanza([{"nome": "Bagno", "cose": ["sensor.lav"]}], [{"entity_id": "sensor.lav", "state": "5", "attributes": {"device_class": "power", "unit_of_measurement": "W"}},
+    {"entity_id": "sensor.forno", "state": "1.2", "attributes": {"device_class": "power", "unit_of_measurement": "kW", "friendly_name": "Forno Potenza"}},
+    {"entity_id": "sensor.pila", "state": "80", "attributes": {"device_class": "battery", "unit_of_measurement": "%"}}])
+ok(x == [{"nome": "Forno", "watt": 1200}], "prese senza stanza")
+
 # ---- promemoria
 dove = lambda f, ora=(10, 0): (mark3.promemoria(f, time.mktime((2026, 12, 30, *ora, 0, 0, 0, -1))) or "")       # noqa: E731
 ok("Alle 10:20" in dove("ricordami tra 20 minuti di scolare la pasta"), "tra venti minuti")
@@ -108,10 +113,24 @@ ok("04/01" in dove("ricordami lunedì alle 10 il medico") and "Alle 11:00" in do
 ok("01/01" in dove("ricordami dopodomani alle 8 di correre") and "02/01" in dove("ricordami tra tre giorni di pagare"), "tra qualche giorno")
 ok("Quando" in dove("ricordami di comprare il latte") and "Quando" in dove("ricordami alle 25 di uscire"), "senza orario lo chiede")
 ok(dove("ricordami chi era Garibaldi") == "", "non ruba")
+for f in ("un promemoria lunedì alle quattordici per fare la spesa", "mettimi un promemoria per lunedì alle 14 di fare la spesa", "lunedì mettimi in agenda alle 14 la spesa, avvisami tu"):
+    ok("04/01 alle 14:00" in dove(f), f)
+ok("Domani alle 21:35" in dove("ricordami domani alle ventuno e trentacinque di chiamare Anna"), "ore a parole")
+# ---- la spesa, e quello che traduce il cervello
+S = lambda f: mark3.gestisci(f) or ""                                                                                    # noqa: E731
+S("svuota la spesa")
+ok("Che cosa ci metto" in S("Jarvis, possiamo creare una lista della spesa?"), "crea la lista")
+ok("Nella lista: 2" in S("puoi aggiungere pane e latte alla lista della spesa?") and S("cosa devo comprare?") == "Da comprare: pane, latte.", "spesa")
+ok("Lista vuota" in S("Ok Jarvis puoi cancellare la lista della spesa?") and "vuota" in S("lista della spesa"), "cancellare non è leggere")
+ok(S("abbiamo creato una lista della spesa") == "" and S("lunedì devo fare la spesa") == "", "il resto lo decide il cervello")
+ok("Nella lista: 3" in mark3.fai("FAI: aggiungi pane, latte e uova alla lista della spesa"), "salva quello che ha detto il cervello")
+ok("Non ho capito" in mark3.fai("FAI: accendi la luce in soggiorno"), "col FAI la casa non si tocca")
+S("svuota la spesa")
+
 cose = [p["cosa"] for p in json.loads(mark3.FILE_PROMEMORIA.read_text(encoding="utf-8"))]
 ok(cose[0] == "scolare la pasta" and cose[2] == "stendere" and "portare i documenti" in cose, "cosa ricordare: " + repr(cose))
 ok(mark3._come_detto("chiamare l idraulico perche perde", "Jarvis ricordami domani di chiamare l'idraulico perché perde!") == "chiamare l'idraulico perché perde", "apostrofi e accenti")
-ok(len(mark3.scaduti(time.mktime((2026, 12, 30, 10, 21, 0, 0, 0, -1)))) == 1 and len(mark3._leggi(mark3.FILE_PROMEMORIA, [])) == 10, "scaduti una volta sola")
+ok(len(mark3.scaduti(time.mktime((2026, 12, 30, 10, 21, 0, 0, 0, -1)))) == 1 and len(mark3._leggi(mark3.FILE_PROMEMORIA, [])) == 14, "scaduti una volta sola")
 
 # ---- modalità e pianta
 ok("video" in g("dobbiamo fare un video") and "modalità video" in mark3.istruzioni() and mark3.modo()["modo"] == "video", "modalità video")

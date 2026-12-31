@@ -24,7 +24,7 @@ SI = {"si", "ok", "va bene", "confermo", "procedi", "certo", "fallo", "si grazie
 NO = {"no", "annulla", "lascia stare", "no grazie"}
 AREE = """[{% for a in areas() %}{"nome": {{ area_name(a) | to_json }}, "cose": {{ area_entities(a) | to_json }}, "interni": [{% for c in area_entities(a) if c[:8] == "climate." %}{{ device_entities(device_id(c)) | to_json }}{{ "," if not loop.last }}{% endfor %}]}{{ "," if not loop.last }}{% endfor %}]"""
 RISCALDA = ("heat", "auto", "heat_cool")            # un condizionatore in raffrescamento o ventilazione non è un termostato
-_memo = {"t": 0.0, "stanze": {}, "errore": "", "aree": [], "t_aree": 0.0}
+_memo = {"t": 0.0, "stanze": {}, "errore": "", "aree": [], "t_aree": 0.0, "sciolte": []}
 _proposta = {}
 _lucchetto = threading.RLock()
 
@@ -105,6 +105,23 @@ def riassumi(aree, stati):
     return fuori
 
 
+
+def senza_stanza(aree, stati):
+    """Le prese che misurano i consumi ma in Home Assistant non hanno un'area: contano lo stesso."""
+    assegnate, fuori = {e for a in aree for e in a["cose"]}, []
+    for st in stati:
+        at, v = st.get("attributes") or {}, _num(st.get("state"))
+        if (st["entity_id"].startswith("sensor.") and at.get("device_class") == "power" and at.get("unit_of_measurement") in ("W", "kW")
+                and v is not None and st["entity_id"] not in assegnate):
+            fuori.append({"nome": re.sub(r"\s+(potenza|power)$", "", at.get("friendly_name") or st["entity_id"], flags=re.I),
+                          "watt": round(v * (1000 if at["unit_of_measurement"] == "kW" else 1))})
+    return fuori
+
+
+def tutte_le_prese():
+    return [p for s in stanze().values() for p in s["prese"]] + _memo["sciolte"]
+
+
 def stanze(fresche=False):
     if not collegata():
         return {}
@@ -114,7 +131,8 @@ def stanze(fresche=False):
         try:
             if time.time() - _memo["t_aree"] > 300 or not _memo["aree"]:      # le aree cambiano di rado
                 _memo.update(aree=ha("template", {"template": AREE}), t_aree=time.time())
-            _memo.update(stanze=riassumi(_memo["aree"], ha("states")), errore="")
+            stati = ha("states")
+            _memo.update(stanze=riassumi(_memo["aree"], stati), sciolte=senza_stanza(_memo["aree"], stati), errore="")
         except Exception as e:
             if not _memo["errore"]:
                 print("Home Assistant non risponde:", type(e).__name__, flush=True)
@@ -249,7 +267,7 @@ def gestisci(messaggio, puo_comandare=True):
             lette = [(n, s["attuale"]) for n, s in stanze().items() if s["attuale"] is not None and (not nomi or n in nomi)]
             return ", ".join(f"{n} {bello(t)} gradi" for n, t in lette) + "." if lette else "Non vedo termometri."
     if re.search(r"\b(consum\w+|quanta (corrente|energia))\b", f):
-        presa = next((p for s in stanze().values() for p in s["prese"] if any(re.search(r"\b" + w + r"\b", f) for w in personale._norm(p["nome"]).split() if len(w) > 4)), None)
+        presa = next((p for p in tutte_le_prese() if any(re.search(r"\b" + w + r"\b", f) for w in personale._norm(p["nome"]).split() if len(w) > 4)), None)
         if presa:
             return f"{presa['nome']}: {presa['watt']} watt in questo momento."
         if not re.search(r"\b(casa|sto|stiamo|adesso|ora|oggi)\b", f):
@@ -286,7 +304,7 @@ def segna_energia(watt, adesso=None):
 
 
 def energia(adesso=None):
-    prese = sorted((p for s in stanze().values() for p in s["prese"]), key=lambda p: -p["watt"])
+    prese = sorted(tutte_le_prese(), key=lambda p: -p["watt"])
     if not prese:
         return None
     adesso, ore = adesso or time.time(), _leggi_energia().get("ore", {})
@@ -301,7 +319,7 @@ def ciclo():
     """In sottofondo, ogni minuto."""
     while True:
         try:
-            prese = [p["watt"] for s in stanze().values() for p in s["prese"]]
+            prese = [p["watt"] for p in tutte_le_prese()]
             if prese and not _memo["errore"]:
                 segna_energia(sum(prese))
         except Exception as e:

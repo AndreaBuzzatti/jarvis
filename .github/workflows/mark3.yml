@@ -18,6 +18,7 @@ jobs:
           cp .env.example .env && echo "GROQ_API_KEY=chiave-finta-per-la-prova" >> .env
           ./installa.sh
       - run: .venv/bin/python prove/prova_mark3.py
+      - run: .venv/bin/python prove/prova_stop.py
       - run: .venv/bin/python prove/prova_grafica.py
   windows:
     runs-on: windows-latest

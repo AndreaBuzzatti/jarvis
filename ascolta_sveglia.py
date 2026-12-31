@@ -3,13 +3,14 @@
 Quando senti "Sveglia Jarvis" (o "Jarvis, sei sveglio?", "Svegliati Jarvis, sono a casa") risponde a voce,
 poi ti ascolta, manda la domanda al cervello e legge la risposta con la voce Kokoro. La pagina web
 reagisce da sola. Dopo tre silenzi di fila, oppure con "basta così", "grazie Jarvis", "torna in standby",
-torna in attesa della frase di risveglio.
+torna in attesa della frase di risveglio. Mentre parla lo fermano "Jarvis basta", "Jarvis fermati", "basta così".
+Dopo il risveglio le frasi le trascrive Whisper (Groq); Vosk, che non esce dal computer, serve per la sveglia.
 
 Uso:
   python ascolta_sveglia.py            # servizio normale (con il server già acceso)
   python ascolta_sveglia.py --prova    # stampa ciò che sente, senza rispondere
 """
-import difflib, io, json, os, queue, re, subprocess, sys, tempfile, threading, time, unicodedata, wave
+import collections, difflib, io, json, os, queue, re, subprocess, sys, tempfile, threading, time, unicodedata, wave
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -41,6 +42,44 @@ if ASSISTENTE and ASSISTENTE != "jarvis":
     CHIUDI = re.compile(r"(basta cosi|grazie (jarvis|%s)|a dopo (jarvis|%s)|puoi andare|torna in standby)|^(basta|cosi)$"
                         % (ASSISTENTE, ASSISTENTE))
 SECONDO = re.compile(r"svegli\w* (jarvis|%s)|(jarvis|%s) svegli" % ((re.escape(ASSISTENTE),) * 2))
+
+
+# Lo stop a voce, attivo solo mentre lui parla. Sopra la sua voce l'orecchio libero storpia tutto, questo conosce SOLO queste frasi.
+FERMATI = ("basta", "stop", "zitto", "smettila", "taci", "fermati", "silenzio")
+SICURE = ("basta", "stop", "smettila", "fermati")      # le altre le sente anche dentro la sua voce («ottocento» = «stai zitto»)
+MIEI = sorted({"jarvis", ASSISTENTE or "jarvis"})
+FRASI_BASTA = [x for p in FERMATI for x in [p] + [f"{n} {p}" for n in MIEI] + [f"{p} {n}" for n in MIEI]] + [
+    "basta così", "basta così grazie", "[unk]"] + [f"{n} {x}" for n in MIEI for x in ("basta così", "stai zitto")]
+
+
+def stop_a_voce(sentito, detto):
+    """«chiudi» (basta così), «stop» (il nome attaccato a una parola di stop) oppure "". Se quella parola, o il nome, è nella
+    frase che sta dicendo lui, può essere la sua voce che rimbomba: niente."""
+    parole, sue = sentito.split(), set(re.findall(r"\w+", norm(detto)))
+    if re.search(r"basta così( grazie)?$", sentito) and "basta" not in sue:
+        return "chiudi"
+    if set(MIEI) & sue:
+        return ""
+    for i, p in enumerate(parole):
+        if p in MIEI:
+            vicine = parole[max(0, i - 1):i] + parole[i + 1:i + 2] 
+            if any(q in SICURE and q not in sue for q in vicine):
+                return "stop"
+    return ""
+
+
+def solo_stop(testo):
+    """«Jarvis basta», «basta grazie», «ok stop»: nella conversazione vuol dire che ha finito, non è una domanda."""
+    parole = re.findall(r"\w+", norm(testo))
+    return 0 < len(parole) <= 4 and any(p in FERMATI for p in parole) and \
+        all(p in FERMATI or p in ("grazie", "cosi", "ok", "va", "bene", "per", "favore", "stai") or somiglia_a_jarvis(p) for p in parole)
+
+
+def stop_secco(sentito, detto):
+    """Solo «basta», «fermati», «stop» e simili, detti da soli e sentiti dall'orecchio libero."""
+    parole = norm(sentito).split()
+    return 0 < len(parole) <= 2 and all(p in FERMATI or somiglia_a_jarvis(p) for p in parole) and \
+        any(p in FERMATI for p in parole) and not set(parole) & set(re.findall(r"\w+", norm(detto)))
 
 
 def log(*parti):
@@ -121,6 +160,22 @@ def segnala(stato, durata=None):
 
 
 # -------------------------------------------------------------------- voce ---
+def trascrivi(blocchi, frequenza, riserva):
+    """La frase riascoltata dalle orecchie buone (Whisper, dal server): l'orecchio interno serve per la sveglia, sulle frasi storpia."""
+    b = io.BytesIO()
+    with wave.open(b, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(frequenza)
+        w.writeframes(b"".join(blocchi))
+    try:
+        r = urllib.request.Request(SERVER + "/ascolto", data=b.getvalue(), headers={"Content-Type": "audio/wav"})
+        with urllib.request.urlopen(r, timeout=12) as x:
+            return json.loads(x.read()).get("testo") or riserva
+    except Exception:
+        return riserva
+
+
 def scarica_voce(testo):
     try:
         return chiama("/tts", {"text": testo}, timeout=40)
@@ -219,6 +274,7 @@ class AscoltaComandi(threading.Thread):
         super().__init__(daemon=True)
         self.coda = queue.Queue()
         self.ultimo_id = None      # il comando già presente all'avvio non va eseguito
+        self.pagina, self.detto = False, ""   # sta parlando il server, e cosa dice
         self.voce = True           # False = la sveglia a voce è spenta: si risveglia solo col tasto ASCOLTA
 
     def run(self):
@@ -226,6 +282,7 @@ class AscoltaComandi(threading.Thread):
             try:
                 d = json.loads(chiama("/comando", timeout=2))
                 self.voce = d.get("voce", True)
+                self.detto, self.pagina = d.get("detto", ""), bool(d.get("parla"))
                 if self.ultimo_id is None:
                     self.ultimo_id = d.get("id", 0)
                 elif d.get("id", 0) != self.ultimo_id:
@@ -289,12 +346,57 @@ def main():
     rec = KaldiRecognizer(modello, frequenza)
     rec_sveglia = KaldiRecognizer(modello, frequenza, json.dumps(FRASI_SVEGLIA + ["[unk]"]))   # sbaglia molto meno su "Jarvis"
 
+    audio = collections.deque(maxlen=100)           # la frase che stai dicendo (al massimo 25 secondi)
+
     def svuota():                                   # scarta l'audio accumulato mentre Jarvis parlava
+        audio.clear()
         while not coda.empty():
             coda.get_nowait()
         rec.Reset()
         rec_sveglia.Reset()
 
+    rec_basta = KaldiRecognizer(modello, frequenza, json.dumps(FRASI_BASTA, ensure_ascii=False))
+    rec_libero = KaldiRecognizer(modello, frequenza)
+
+    ultimi = collections.deque(maxlen=6)            # dalla sola sua voce l'orecchio s'inventa «stop gervasio» per un attimo:
+                                                    # vale se lo sente in 4 degli ultimi 6 ottavi di secondo (prova: 0 falsi su 48)
+    def ricomincia_stop():
+        ultimi.clear()
+        rec_basta.Reset()
+        rec_libero.Reset()
+
+    def senti_stop(dati, detto):
+        esito, meta = "", len(dati) // 4 * 2
+        for pezzo in (dati[:meta], dati[meta:]):
+            finito = rec_basta.AcceptWaveform(pezzo)
+            ultimi.append(stop_a_voce(json.loads(rec_basta.Result())["text"] if finito else json.loads(rec_basta.PartialResult())["partial"], detto))
+            if sum(map(bool, ultimi)) >= 4:
+                esito = esito or next(x for x in reversed(ultimi) if x)
+        if rec_libero.AcceptWaveform(dati) and not esito and stop_secco(json.loads(rec_libero.Result()).get("text", ""), detto):
+            esito = "stop"
+        if esito:
+            log("Fermato a voce:", esito)
+        return esito
+
+    def parla_ascoltando(testo, pezzi=None):
+        """Parla e intanto ascolta lo stop. Restituisce «stop», «chiudi» o "" (ha detto tutto)."""
+        ricomincia_stop()
+        bocca, esito = threading.Thread(target=parla, args=(testo, pezzi), daemon=True), ""
+        bocca.start()
+        while bocca.is_alive():
+            try:
+                dati = coda.get(timeout=0.2)
+            except queue.Empty:
+                continue
+            if not esito:
+                esito = senti_stop(dati, testo)
+                if esito:
+                    ferma_voce()
+        if esito:
+            INTERROMPI.clear()
+        return esito
+
+    pagina_parlava = False
     modo, ultimo, silenzi, t_parlato, t_sveglia, testo_sveglia, muto = "attesa", 0.0, 0, 0.0, 0.0, "", 0
     frase, t_frase, t_dubbio = "", 0.0, 0.0         # ultima cosa sentita dal primo orecchio, per confermare il secondo
     comandi = AscoltaComandi()
@@ -341,6 +443,18 @@ def main():
                     svuota()
 
             if modo == "attesa":
+                if comandi.pagina and not pagina_parlava:
+                    ricomincia_stop()
+                pagina_parlava = comandi.pagina
+                if pagina_parlava and senti_stop(dati, comandi.detto):      # parla il server (un promemoria, una finestra) e si sente «Jarvis basta»
+                    comandi.pagina = pagina_parlava = False
+                    try:
+                        chiama("/comando", {"azione": "zitto"}, timeout=2)
+                        segnala("riposo")
+                    except Exception:
+                        pass
+                    svuota()
+                    continue
                 if testo:
                     frase, t_frase = testo, ora
                 presa = bool(testo) and e_la_sveglia(testo)
@@ -372,16 +486,23 @@ def main():
                     modo, silenzi, t_parlato = "comando", 0, time.time()
 
             else:                                   # modo == "comando": conversazione attiva
+                audio.append(dati)
+                if not testo:
+                    while len(audio) > 6:           # prima che parli tengo solo un secondo e mezzo
+                        audio.popleft()
                 if testo and not finale:
                     t_parlato = ora                 # sta parlando: non conto silenzi
                 if finale and testo:
+                    if not (e_la_sveglia(testo) or solo_stop(testo) or e_attesa(testo) or CHIUDI.search(norm(testo))):
+                        testo = trascrivi(audio, frequenza, testo)
+                    audio.clear()
                     log("Hai detto:", testo)
                     if e_la_sveglia(testo):         # "svegliati Jarvis" a conversazione già aperta
                         saluta(testo)
                         svuota()
                         silenzi, t_parlato = 0, time.time()
                         continue
-                    if CHIUDI.search(norm(testo)) or e_attesa(testo):
+                    if CHIUDI.search(norm(testo)) or e_attesa(testo) or solo_stop(testo):
                         parla("D'accordo, signore. Resto in attesa.")
                         modo = "attesa"
                         segnala("riposo")
@@ -389,8 +510,12 @@ def main():
                         continue
                     risposta, pezzi = chiedi(testo)
                     log("Jarvis:", risposta[:120])
-                    parla(risposta, pezzi)
+                    esito = parla_ascoltando(risposta, pezzi)
                     svuota()
+                    if esito == "chiudi":
+                        modo = "attesa"
+                        segnala("riposo")
+                        continue
                     silenzi, t_parlato = 0, time.time()
                     segnala("ascolto")
                 elif ora - t_parlato > SECONDI_SILENZIO:

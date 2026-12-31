@@ -9,6 +9,8 @@
 > - 💡 **La casa si comanda** (solo se lo permetti): luci subito, gradi solo dopo il tuo «sì» e solo entro i limiti che scegli.
 > - ⚡ **Consumi**: watt adesso, kWh e costo di oggi, ora per ora.
 > - ⏰ **Promemoria**: «ricordami tra 20 minuti di scolare la pasta». Te lo dice a voce e su Telegram.
+> - 🛒 **Lista della spesa**: «crea una lista della spesa», «pane e latte», «il latte l'ho già preso».
+> - ✋ **Si ferma a voce**: mentre parla, «Jarvis basta», «Jarvis fermati» o «basta così». E dopo il risveglio ti capisce molto meglio.
 > - 🎭 **Modalità**: ragionamento, video, grafica. E, se vuoi, i numeri del tuo canale **YouTube**.
 > - 🔒 **Correzione di sicurezza importante**: nelle versioni prima, un sito aperto nello stesso computer poteva mandare
 >   ordini a Jarvis di nascosto. Ora vengono respinti. **Se usi MARK I o MARK II, aggiorna.**
@@ -60,6 +62,7 @@ e ti tiene d'occhio la posta. Funziona con **servizi gratuiti** e la voce gira *
 | 🌐 **Grafica a tutto schermo** (MARK III) | Globo, casa in 3D, finestre di vetro, consumi, agenda, meteo. [Come si usa](#la-grafica-di-mark-iii). |
 | 🏠 **Casa** (MARK III) | *"Accendi la luce in cucina"*, *"ho freddo in camera"*, *"quanto stiamo consumando?"*, con Home Assistant. [Come si collega](#comandare-la-casa). |
 | ⏰ **Promemoria** (MARK III) | *"Ricordami alle 18 di stendere"*, *"tra un'ora e mezza"*, *"domani alle 8 e 15"*. |
+| 🛒 **Spesa** (MARK III) | *"Crea una lista della spesa"*, *"aggiungi pane e latte alla spesa"*, *"cosa devo comprare?"*, *"cancella la lista della spesa"*. |
 | 🖥️ **Pannello web** | Il pannello MARK II: globo dorato, rete dei tuoi appunti, stato di Jarvis, ora, meteo, agenda, avvisi e casa 3D (con Home Assistant). Si apre nel browser, anche come "app" su tablet. |
 | 📱 **Jarvis sul telefono** (MARK II) | Pagina per lo smartphone con il globo e i riquadri: avvisi, meteo, agenda, casa (Home Assistant), appunti e servizi, solo quelli che hai. [Come si usa](#jarvis-sul-telefono-mark-ii). |
 | 🎨 **Personalizzazione** (MARK II.1) | Nome, voce, colore e personalità del tuo assistente, i tuoi comandi senza programmare ed estensioni per chi programma. [Come si fa](#personalizza-il-tuo-assistente-mark-ii1). |

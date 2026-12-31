@@ -14,6 +14,7 @@ import casa
 import cervello
 import chiavi
 import mark3
+import orecchie
 import personalizzazione as personale    # nome, voce, colore, personalità, comandi
 import piattaforma
 import telefono
@@ -353,6 +354,8 @@ def chiedi(messaggio, puo_comandare=True):
     if note:
         trovato = cerca_nel_cervello(messaggio)
         extra += "\n\nAppunti trovati (rispondi solo con questi, senza inventare):\n" + (trovato or "Nessun appunto corrispondente.")
+    if not riservato and not ricerca:
+        extra += "\n" + mark3.PUOI_FARE
     storia.append({"ruolo": "user", "testo": messaggio, "riservato": riservato})
     if riservato:
         testo = prova_gemini(extra) or prova_groq(extra)       # posta e appunti: niente cronologia riservata a Groq
@@ -364,6 +367,8 @@ def chiedi(messaggio, puo_comandare=True):
         storia.pop()
         _controlla_chiavi()                                    # 11/12: dico se il problema è la chiave
         return chiavi.frase_errore(CHIAVI)
+    if "FAI:" in testo:                                        # solo promemoria e spesa, e mai dopo aver letto posta o pagine
+        testo = mark3.fai(testo) if not riservato and not ricerca else re.sub(r"(?m)^\W*FAI:.*", "", testo).strip() or "Non sono riuscito a rispondere: riprovi."
     if CHIAVI and "ok" not in CHIAVI.values():                 # 29/12: all'accensione mancava internet, ora risponde
         threading.Thread(target=_controlla_chiavi, daemon=True).start()
     storia.append({"ruolo": "model", "testo": testo, "riservato": riservato})
@@ -622,11 +627,12 @@ def configurazione_pagina():
             "assistente": personale.nome(), "sigla": personale.sigla(), "colore": personale.colore()}
 
 
-_voce = {"proc": None, "n": 0}
+_voce = {"proc": None, "n": 0, "detto": ""}
 
 
 def zitto():
     _voce["n"] += 1
+    _voce["detto"] = ""
     if _voce["proc"] and _voce["proc"].poll() is None:
         _voce["proc"].kill()
         imposta_interazione("riposo")
@@ -636,6 +642,7 @@ def di_a_voce(testo):
     """Lo dice dagli altoparlanti di questo computer, a pezzi (il primo breve, così parte subito). «zitto» lo ferma."""
     zitto()
     n = _voce["n"]
+    _voce["detto"] = testo[:3000]
     try:
         for i, pezzo in enumerate(dividi(testo[:3000])):
             wav = sintesi(pezzo)
@@ -652,6 +659,7 @@ def di_a_voce(testo):
         print("Non riesco a dirlo a voce:", type(e).__name__, flush=True)
     finally:
         if _voce["n"] == n:
+            _voce["detto"] = ""
             imposta_interazione("riposo")
 
 
@@ -703,7 +711,7 @@ class H(BaseHTTPRequestHandler):
         elif percorso == "/interazione":
             self._json({"stato": leggi_interazione()})
         elif percorso == "/comando":
-            self._json(dict(COMANDO, voce=SVEGLIA_VOCE["sveglia"]))
+            self._json(dict(COMANDO, voce=SVEGLIA_VOCE["sveglia"], parla=_voce["detto"] != "", detto=_voce["detto"]))
         elif percorso == "/stato":
             self._json(stato())
         elif percorso == "/cervello":
@@ -748,6 +756,8 @@ class H(BaseHTTPRequestHandler):
             n = int(self.headers.get("Content-Length", 0))
             if not 0 <= n <= 2_000_000:
                 raise ValueError
+            if self.path == "/ascolto":                # la voce raccolta da ascolta_sveglia.py: diventa testo
+                return self._json({"testo": orecchie.trascrivi(self.rfile.read(n))})
             dati = json.loads(self.rfile.read(n) or b"{}")
             if not isinstance(dati, dict):
                 raise ValueError
